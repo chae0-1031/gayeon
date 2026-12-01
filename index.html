@@ -451,24 +451,6 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:'Pret
       <p class="gy-cap">소구유형(정보형·공감형·질문형·후킹형)과 스타일(인물형·텍스트형·캐릭터형)은 이미지 파일명(날짜_유형_소재명_스타일_훅)에서 읽었고, 핵심 문구는 이미지에서 읽었어요. 광고명은 날짜_유형_소재명_타겟 형태라서, 같은 소재가 타겟마다 광고 1개씩 붙어요.</p>
       <div class="gy-lib" data-draw="lib_gallery" data-source="creative_master creative_images">—</div>
     </div>
-    <div class="gy-card">
-      <div class="gy-ch"><h2 class="gy-h2" id="lib-s-h">광고 세팅 현황</h2><span class="gy-sub">트래킹 코드(ref_code)는 광고마다 하나예요</span></div>
-      <div class="gy-note gy-dup" data-draw="lib_dup" data-source="setup_dupes"></div>
-      <p class="gy-cap" style="margin:8px 0">가연 DB에 트래킹 코드가 남아 있으면, 코드로 광고 단위 DB·예약·결제를 메타 광고비와 맞출 수 있어요. 열 이름을 누르면 정렬돼요.</p>
-      <div class="gy-tw">
-        <table class="gy-table" id="tb_setup" data-source="setup_active" data-row-key="ref_code" data-sortable>
-          <thead><tr>
-            <th class="l" data-field="ref_code" data-sort="ref_code">트래킹 코드</th>
-            <th class="l" data-field="campaign" data-sort="campaign">캠페인</th>
-            <th class="l" data-field="target" data-sort="target">타겟팅</th>
-            <th class="l" data-field="ad" data-sort="ad">광고명</th>
-            <th class="l" data-field="check" data-sort="check">확인</th>
-          </tr></thead>
-          <tbody data-draw="lib_setup_body"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
 </div>
 </main>
 <script src="vendor/d3.min.js"></script>
