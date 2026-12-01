@@ -36,10 +36,19 @@
     setParams:function(p){ Object.assign(params,p); cache.clear(); schedule(); },
     setLink:function(id){ try{ history.replaceState(null,'','#'+id); }catch(e){} }
   };
-  DATASETS.forEach(function(id){
-    fetch('data/'+id+'.json',{cache:'no-cache'})
+  var loadedAt=null;
+  function loadOne(id,bust){
+    var url='data/'+id+'.json'+(bust?'?t='+Date.now():'');
+    return fetch(url,{cache:'no-cache'})
       .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function(d){ raw[id]={status:'ok',data:d}; cache.clear(); schedule(); })
-      .catch(function(e){ console.error('data '+id,e); raw[id]={status:'error',data:null}; cache.clear(); schedule(); });
-  });
+      .then(function(d){ raw[id]={status:'ok',data:d}; })
+      .catch(function(e){ console.error('data '+id,e); if(!raw[id]||raw[id].status!=='ok') raw[id]={status:'error',data:null}; });
+  }
+  function loadAll(bust){
+    return Promise.all(DATASETS.map(function(id){ return loadOne(id,bust); }))
+      .then(function(){ loadedAt=new Date(); cache.clear(); schedule(); });
+  }
+  window.dash.reload=function(){ return loadAll(true); };
+  window.dash.loadedAt=function(){ return loadedAt; };
+  loadAll(false);
 })();
