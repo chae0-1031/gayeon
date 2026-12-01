@@ -1,4 +1,4 @@
-/* dash 호환 계층 — 정적 호스팅(Vercel 등)에서 같은 화면 코드를 그대로 실행하기 위한 얇은 런타임.
+/* dash 호환 계층 — 정적 호스팅(GitHub Pages 등)에서 같은 화면 코드를 그대로 실행하기 위한 얇은 런타임.
    - 데이터: data/<이름>.json 을 불러와요.
    - dash.calc / dash.data / dash.draw / dash.params 를 같은 방식으로 제공해요. */
 (function(){

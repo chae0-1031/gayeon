@@ -1,6 +1,6 @@
 # 가연 META 소재 분석 대시보드 (정적 사이트)
 
-서버 없이 파일만으로 동작하는 사이트예요. Vercel 같은 정적 호스팅에 그대로 올리면 돼요.
+서버 없이 파일만으로 동작하는 사이트예요. GitHub Pages 같은 정적 호스팅에 그대로 올리면 돼요.
 탭은 캠페인 개요 / 메타 상세 효율 / 그룹별 효율(캠페인 × 타겟팅) / 소재별 효율 / 소재 라이브러리 5개예요.
 
 ## 폴더 구조
@@ -13,7 +13,6 @@
 | `data/*.json` | 대시보드에 보이는 데이터 |
 | `images/` | 소재 이미지 (TOP 5 카드·소재 라이브러리용) |
 | `fonts/`, `vendor/` | Pretendard 폰트, d3 (외부 CDN 없이 동작) |
-| `vercel.json` | 검색 노출 차단·데이터 캐시 설정 |
 
 ## 로컬에서 먼저 보기
 
@@ -23,17 +22,19 @@
 npx serve .
 ```
 
-## Git / Vercel
+## GitHub Pages로 올리기
 
-1. 이 폴더를 **Private** GitHub 저장소에 올려요. (광고비·전환 데이터가 들어 있어요)
+1. GitHub에서 새 저장소를 만들고, 이 폴더의 **내용물**을 올려요(폴더째가 아니라 안의 파일이 저장소 맨 위에 오게).
    ```
    git init && git add . && git commit -m "가연 META 소재 분석 대시보드"
    git branch -M main
    git remote add origin https://github.com/<계정>/<저장소>.git
    git push -u origin main
    ```
-2. Vercel에서 프로젝트에 이 저장소를 연결해요. Framework Preset은 `Other`, Build Command와 Output Directory는 비워 두세요.
-3. 이후 `main`에 push할 때마다 자동으로 다시 배포돼요.
+2. 저장소 `Settings → Pages`에서 Source를 `Deploy from a branch`, 브랜치 `main`, 폴더 `/ (root)`로 고르세요.
+3. 몇 분 뒤 `https://<계정>.github.io/<저장소>/`에서 열려요. 이후 커밋할 때마다 다시 게시돼요(최대 10분 정도 걸릴 수 있어요).
+
+> GitHub Free에서는 Pages를 **공개 저장소**에서만 쓸 수 있고, 게시된 사이트는 누구나 열 수 있어요. `data/*.json`도 주소로 열려요. 광고비·DB 데이터를 숨겨야 하면 아래 "주의"를 보세요.
 
 ## 현재 데이터
 
@@ -76,6 +77,6 @@ CTR, CPC, CPM, CVR, DB CPA, 예약 CPA, ROAS는 화면이 합계에서 다시 �
 
 ## 주의
 
-- 정적 사이트는 주소를 아는 사람이면 누구나 볼 수 있어요. `data/*.json` 파일도 주소로 바로 열려요. 배포 전에 Vercel의 접근 보호 기능(플랜에 따라 범위가 달라요)이나 별도 인증을 꼭 설정하세요.
+- 정적 사이트는 주소를 아는 사람이면 누구나 볼 수 있어요. `data/*.json` 파일도 주소로 바로 열려요. GitHub Pages는 Free 플랜에서 공개 저장소·공개 사이트만 되고, 사이트를 비공개로 게시하는 기능은 GitHub Enterprise Cloud가 필요해요. 광고비·DB를 숨겨야 하면 로그인이 붙는 호스팅(예: Cloudflare Pages + Access)이나 데이터 암호화가 필요해요. `index.html`의 `noindex`는 검색 노출만 막을 뿐 접근 제한이 아니에요.
 - `data/`에 이름·연락처 같은 개인정보는 넣지 마세요.
 - Pretendard 폰트는 SIL Open Font License, d3는 ISC 라이선스예요 (`fonts/`, `vendor/`에 원문 포함).
