@@ -888,31 +888,6 @@
     });
   });
 
-  let copyKey='';
-  dash.draw('lib_copy',el=>{
-    if(guard(el,['creative_master'])) return;
-    const rows=dash.data('creative_master').data.filter(m=>m.meta);
-    const sel=document.getElementById('lib-copy-sel');
-    const lab=m=>m.campaign+' · '+m.concept+(m.gender?' ('+m.gender+')':'')+(m.active===false?' · 중단':'');
-    if(!rows.some(m=>m.ckey===copyKey)) copyKey=rows.length?rows[0].ckey:'';
-    if(sel){
-      sel.replaceChildren();
-      rows.forEach(m=>{ const o=document.createElement('option'); o.value=m.ckey; o.textContent=lab(m); if(m.ckey===copyKey) o.selected=true; sel.appendChild(o); });
-      if(!sel.__bound){ sel.__bound=true; sel.addEventListener('change',()=>{ copyKey=sel.value; dash.draw('lib_copy'); }); }
-    }
-    el.replaceChildren();
-    const m=rows.find(x=>x.ckey===copyKey);
-    if(!m){ el.appendChild(mk('div','gy-empty','등록된 광고 문구가 없어요')); return; }
-    const row=(key,node)=>{ const r=mk('div','gy-ac-row'); r.appendChild(mk('span','gy-ac-k',key)); r.appendChild(node); el.appendChild(r); };
-    const body=mk('span',null,'');
-    String(m.meta.body||'').split('\n').forEach((ln,j)=>{ if(j) body.appendChild(document.createElement('br')); body.appendChild(document.createTextNode(ln)); });
-    const cta=mk('span',null,''); cta.appendChild(mk('span','gy-ac-cta',m.meta.cta||''));
-    row('헤드라인',mk('span','gy-ac-h',m.meta.headline||''));
-    row('본문',body);
-    row('해시태그',mk('span','gy-ac-tag',m.meta.tags||''));
-    row('설명',mk('span',null,m.meta.desc||''));
-    row('CTA 버튼',cta);
-  });
   dash.draw('lib_gallery',el=>{
     if(guard(el,['creative_master'])) return;
     el.replaceChildren();
@@ -936,7 +911,22 @@
         if(m[f[0]]) chips.appendChild(mark(mk('span','gy-chip'+(f[1]?' acc':''),m[f[0]]),'creative_master',f[0],w));
       });
       body.appendChild(chips);
-      body.appendChild(mark(mk('div','gy-quote',m.copy),'creative_master','copy',w));
+      if(m.meta){
+        const mb=mk('div','gy-meta');
+        mb.appendChild(mk('div','gy-meta-k','META 광고 문구'));
+        mb.appendChild(mk('div','gy-meta-h',m.meta.headline||''));
+        const mbody=mk('div','gy-meta-b','');
+        String(m.meta.body||'').split('\n').forEach((ln,j)=>{ if(j) mbody.appendChild(document.createElement('br')); mbody.appendChild(document.createTextNode(ln)); });
+        mb.appendChild(mbody);
+        if(m.meta.tags) mb.appendChild(mk('div','gy-meta-t',m.meta.tags));
+        if(m.meta.desc) mb.appendChild(mk('div','gy-meta-d',m.meta.desc));
+        if(m.meta.cta) mb.appendChild(mk('span','gy-ac-cta',m.meta.cta));
+        body.appendChild(mb);
+      }
+      const q=mk('div','gy-quote','');
+      q.appendChild(mk('b',null,'이미지 문구 '));
+      q.appendChild(document.createTextNode(m.copy||''));
+      body.appendChild(mark(q,'creative_master','copy',w));
       card.appendChild(body);
       el.appendChild(card);
     });
