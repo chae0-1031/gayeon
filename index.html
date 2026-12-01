@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>가연 META 소재 분석 대시보드</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%97%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme:light dark;
+  --color-bg:#FBF8F9; --color-panel:#FFFFFF; --color-fg:#241C20; --color-fg-muted:#7B6E75; --color-border-line:#EBDFE4;
+  --cds-gap-sm:8px; --cds-gap-md:14px; --cds-gap-lg:22px; --cds-pad-lg:18px; --cds-radius:10px;
+  --cds-chart-grid:#EFE6EA; --cds-chart-axis:#CDBFC6; --cds-text-secondary:#6F636A;
+  --cds-surface-popover:#FFFFFF; --cds-border:#E2D4DB; --cds-shadow-popover:0 4px 16px rgba(36,28,32,.12);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --color-bg:#161216; --color-panel:#1F1A20; --color-fg:#F3ECEF; --color-fg-muted:#A5989F; --color-border-line:#352D35;
+    --cds-chart-grid:#2B242C; --cds-chart-axis:#4A3F49; --cds-text-secondary:#B7AAB1;
+    --cds-surface-popover:#2A232B; --cds-border:#403642; --cds-shadow-popover:0 4px 16px rgba(0,0,0,.5);
+  }
+}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+.wrap{max-width:1360px;margin:0 auto;padding:24px 20px 56px}
+.dash-select{font-size:12px;padding:6px 10px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-bg);color:var(--color-fg);max-width:100%}
+.gy-tab:focus-visible,.gy-seg button:focus-visible,.dash-select:focus-visible,.gy-search:focus-visible,.gy-date:focus-visible,.gy-table th[data-sort]:focus-visible{outline:2px solid var(--gy-ac);outline-offset:2px}
+
+@font-face{font-family:'Pretendard';src:url('fonts/PretendardVariable.woff2') format('woff2-variations'),url('fonts/PretendardVariable.woff2') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
+.gy{--gy-font:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;--gy-ac:#E0577F;--gy-deep:#C2305F;--gy-soft:#F3A6BC;
+  display:flex;flex-direction:column;gap:var(--cds-gap-lg);font-family:var(--gy-font);color:var(--color-fg);font-variant-numeric:tabular-nums;letter-spacing:-.005em}
+.gy *{font-family:inherit}
+.gy select,.gy input,.gy button,.gy .dash-select{font-family:var(--gy-font)}
+.gy-top{display:flex;flex-direction:column;gap:8px}
+.gy-brand{display:flex;align-items:baseline;gap:8px}
+.gy-logo{font-size:24px;font-weight:800;letter-spacing:-.03em;color:var(--gy-ac);line-height:1}
+.gy-logo-k{font-size:12px;color:var(--color-fg-muted);font-weight:500}
+.gy-toprow{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px}
+.gy-title{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:0;line-height:1.25}
+.gy-chips{display:flex;flex-wrap:wrap;gap:6px}
+.gy-chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;line-height:1.6;border:1px solid var(--color-border-line);color:var(--color-fg-muted);background:var(--color-panel);white-space:nowrap}
+.gy-chip.acc{border-color:transparent;background:color-mix(in srgb,var(--gy-ac) 15%,transparent);color:var(--color-fg);font-weight:500}
+.gy-take{margin:4px 0 0;font-size:16px;line-height:1.75;max-width:92ch}
+.gy-tl{display:block}
+.gy-tg{font-size:12px;color:var(--color-fg-muted);font-weight:400}
+.gy-take .gy-tg span{font-weight:400}
+.gy-take b{font-weight:700}
+.gy-tabsw{position:sticky;top:0;z-index:20;background:var(--color-bg);padding:8px 0}
+.gy-tabs{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--color-border-line);border-radius:99px;background:var(--color-panel);max-width:100%;overflow-x:auto}
+.gy-tab{appearance:none;background:none;border:0;border-radius:99px;padding:7px 16px;font-size:14px;color:var(--color-fg-muted);cursor:pointer;white-space:nowrap}
+.gy-tab:hover{color:var(--color-fg)}
+.gy-tab[aria-selected="true"]{background:var(--gy-ac);color:#fff;font-weight:600}
+.gy-period{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-panel)}
+.gy-date{font-size:13px;padding:5px 8px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-bg);color:var(--color-fg)}
+.gy-sec{display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.gy-sec[hidden]{display:none}
+.gy-sh{display:flex;flex-direction:column;gap:2px}
+.gy-grp{display:flex;align-items:baseline;gap:8px;margin:2px 0 -6px}
+.gy-grp b{font-size:15px;font-weight:700}
+.gy-grp span{font-size:12px;color:var(--color-fg-muted)}
+.gy-grp::before{content:"";align-self:center;width:4px;height:14px;border-radius:2px;background:var(--gy-ac)}
+.gy-ch{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-bottom:var(--cds-gap-sm)}
+.gy-h2{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em}
+.gy-sub{font-size:12px;color:var(--color-fg-muted)}
+.gy-cap{margin:0;font-size:12px;color:var(--color-fg-muted);line-height:1.6}
+.gy-cap b{font-weight:600;color:var(--color-fg)}
+.gy-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.gy-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--cds-gap-md)}
+.gy-cw{overflow-x:auto;padding-bottom:2px}
+.gy-cards{display:grid;gap:var(--cds-gap-sm);min-height:120px}
+.gy-cards.n6{grid-template-columns:repeat(6,minmax(142px,1fr))}
+.gy-cards.n8{grid-template-columns:repeat(8,minmax(142px,1fr))}
+.gy-kpi{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:12px 12px 10px 15px;display:flex;flex-direction:column;gap:3px;position:relative;overflow:hidden;min-width:0}
+.gy-kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gy-ac)}
+.gy-kpi-l{font-size:12px;color:var(--color-fg-muted)}
+.gy-kpi-v{font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.3;white-space:nowrap}
+.gy-d{font-size:11px;color:var(--color-fg-muted);min-height:22px;display:flex;align-items:center;gap:6px}
+.gy-dl{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:700;line-height:1.5}
+.gy-dl.up{color:#E0396F;background:color-mix(in srgb,#F0507F 17%,transparent)}
+.gy-dl.dn{color:#2F7FD6;background:color-mix(in srgb,#5AA9F0 20%,transparent)}
+.gy-spark{display:block;width:100%;height:26px;margin:2px 0}
+.gy-kpi-s{font-size:11px;color:var(--color-fg-muted);line-height:1.5}
+.gy-kpi-s b{font-weight:600;color:var(--color-fg)}
+.gy-chart{position:relative;min-height:230px}
+.gy-chart-s{position:relative;min-height:150px}
+.gy-svg{display:block;overflow:visible}
+.gy-ax text{font-size:11px;fill:var(--cds-text-secondary)}
+.gy-grid{stroke:var(--cds-chart-grid);stroke-width:1}
+.gy-axl{stroke:var(--cds-chart-axis);stroke-width:1}
+.gy-ref{stroke:var(--gy-deep);stroke-width:1;stroke-dasharray:4 3}
+.gy-reft{font-size:11px;fill:var(--cds-text-secondary)}
+.gy-reftd{font-size:11px;fill:var(--gy-deep);font-weight:600}
+.gy-bl{font-size:12px;fill:var(--color-fg)}
+.gy-bv{font-size:12px;fill:var(--cds-text-secondary)}
+.gy-good{font-size:11px;fill:var(--gy-deep);font-weight:600}
+.gy-leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:6px;font-size:12px;color:var(--color-fg-muted)}
+.gy-leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.gy-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:6px;padding:6px 9px;font-size:12px;color:var(--cds-text-secondary);z-index:5;white-space:nowrap}
+.gy-tip-h{font-weight:600;color:var(--color-fg);margin-bottom:2px}
+.gy-empty{padding:40px 8px;text-align:center;color:var(--color-fg-muted);font-size:12px}
+.gy-fun{display:flex;flex-direction:column;gap:6px;min-height:150px}
+.gy-fr{display:grid;grid-template-columns:44px minmax(40px,1fr) 92px 70px;gap:10px;align-items:center;font-size:12px}
+.gy-fb{display:flex;justify-content:center;height:24px}
+.gy-fb i{display:block;height:100%;border-radius:5px}
+.gy-fv{text-align:right;font-weight:600}
+.gy-fx{text-align:right;color:var(--color-fg-muted)}
+.gy-tw{overflow-x:auto}
+.gy-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px}
+.gy-table th{text-align:right;font-weight:600;color:var(--color-fg-muted);padding:9px 10px;border-bottom:1px solid var(--color-border-line);white-space:nowrap;background:var(--color-panel)}
+.gy-table th.l{text-align:left}
+.gy-table th.gy-gh{text-align:center;font-size:11px;letter-spacing:.04em;color:var(--color-fg);padding:6px 10px;border-bottom:2px solid var(--gy-soft)}
+.gy-table th.gy-gh.cv{border-bottom-color:var(--gy-ac)}
+.gy-table td{padding:8px 10px;border-bottom:1px solid var(--color-border-line);text-align:right;white-space:nowrap}
+.gy-table td.l{text-align:left}
+.gy-table th:first-child,.gy-table td:first-child{position:sticky;left:0;z-index:1;background:var(--color-panel)}
+.gy-table tbody tr:hover td{background-image:linear-gradient(color-mix(in srgb,var(--color-fg) 4%,transparent),color-mix(in srgb,var(--color-fg) 4%,transparent))}
+.gy-table th[data-sort]{cursor:pointer}
+.gy-table th[data-sort]:hover{color:var(--color-fg)}
+.gy-table th.asc::after{content:" ▲";font-size:9px}
+.gy-table th.desc::after{content:" ▼";font-size:9px}
+.gy-pn{font-weight:600}
+.gy-bar{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center;padding:10px 12px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-panel)}
+.gy-seg{display:inline-flex;border:1px solid var(--color-border-line);border-radius:99px;overflow:hidden}
+.gy-seg button{appearance:none;background:none;border:0;padding:6px 14px;font-size:12px;color:var(--color-fg-muted);cursor:pointer}
+.gy-seg button[aria-pressed="true"]{background:var(--gy-ac);color:#fff;font-weight:600}
+.gy-lab{font-size:12px;color:var(--color-fg-muted)}
+.gy-search{font-size:12px;padding:6px 10px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-bg);color:var(--color-fg);min-width:140px}
+.gy-lg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 8px;font-size:11px;color:var(--color-fg-muted);align-items:center}
+.gy-lg i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.gy-note{margin:0;padding:8px 12px;border-radius:var(--cds-radius);background:color-mix(in srgb,var(--gy-ac) 8%,transparent);font-size:12px;color:var(--color-fg-muted);line-height:1.6}
+.gy-boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--cds-gap-md);min-height:150px}
+.gy-bd{border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:12px 14px;background:var(--color-bg);min-width:0}
+.gy-bdt{font-size:14px;font-weight:700;margin-bottom:6px}
+.gy-rk{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--color-border-line)}
+.gy-rn{width:20px;height:20px;border-radius:99px;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--color-fg) 10%,transparent);color:var(--color-fg)}
+.gy-rn.top{background:var(--gy-ac);color:#fff}
+.gy-rname{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gy-rsub{font-size:11px;color:var(--color-fg-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gy-rv{font-size:15px;font-weight:700;color:var(--gy-deep);white-space:nowrap}
+.gy-top5{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:var(--cds-gap-sm);min-height:240px;margin-top:8px}
+.gy-tc{border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-bg);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.gy-im{position:relative;aspect-ratio:1/1;background:color-mix(in srgb,var(--gy-ac) 7%,var(--color-panel));display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;color:var(--color-fg-muted);font-size:11px}
+.gy-im img{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);object-fit:contain}
+.gy-im .gy-rn{position:absolute;left:8px;top:8px;z-index:1}
+.gy-im svg{width:34px;height:34px;opacity:.55}
+.gy-tcb{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.gy-tn{font-size:13px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.gy-tm{display:flex;align-items:baseline;justify-content:space-between;gap:6px;border-top:1px solid var(--color-border-line);padding-top:6px;margin-top:2px}
+.gy-tm span{font-size:11px;color:var(--color-fg-muted)}
+.gy-tm b{font-size:16px;font-weight:700;color:var(--gy-deep);white-space:nowrap}
+.gy-ts{font-size:11px;color:var(--color-fg-muted);line-height:1.6}
+.gy-lib{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:var(--cds-gap-sm);min-height:200px;margin-top:8px}
+.gy-cs{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0}
+.gy-quote{font-size:12px;color:var(--color-fg-muted);line-height:1.55;overflow-wrap:anywhere}
+.gy-dup:empty{display:none}
+.gy-dup b{font-weight:700}
+.gy-table tr.gy-tr0 td{font-weight:700;background-color:color-mix(in srgb,var(--gy-ac) 8%,var(--color-panel))}
+.gy-table tr.gy-tr0 td:first-child{background:color-mix(in srgb,var(--gy-ac) 8%,var(--color-panel))}
+.gy-table tr.gy-tr1 td:first-child{padding-left:28px}
+.gy-soon{border-style:dashed}
+.gy-soon ul{margin:6px 0 0;padding-left:18px;font-size:12px;color:var(--color-fg-muted);line-height:1.7}
+@media print{
+  .gy-tabsw,.gy-bar,.gy-period{display:none}
+  .gy-sec{break-before:page}
+  #overview{break-before:auto}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+<div class="gy">
+  <header class="gy-top">
+    <div class="gy-brand"><span class="gy-logo">gayeon</span><span class="gy-logo-k">가연결혼정보</span></div>
+    <div class="gy-toprow">
+      <h1 class="gy-title" id="title">META 소재 분석 대시보드</h1>
+      <div class="gy-chips">
+        <span class="gy-chip acc">Daily Report 기준</span>
+        <span class="gy-chip" data-draw="hd_basis" data-source="daily_g">광고비 Net, VAT-</span>
+        <span class="gy-chip">Meta</span>
+      </div>
+    </div>
+    <p class="gy-take" id="takeaway">
+      <span class="gy-tl">일자 <b data-draw="t_dayp" data-source="campaign_progress" data-field="day_pct" data-row="0">—</b> 달성/ 예산 <b data-draw="t_budp" data-source="campaign_progress" data-field="budget_pct" data-row="0">—</b> 달성 중 / DB CPA는 <b data-draw="t_cpa" data-source="kpi_cards" data-field="value" data-where="key=cpa">—</b>으로 목표 대비 <b data-draw="t_gap" data-source="kpi_cards" data-field="gap" data-where="key=cpa">—</b> 기록 중</span>
+      <span class="gy-tl">예약DB는 <b data-draw="t_rsv" data-source="kpi_cards" data-field="value" data-where="key=rsv">—</b>건, ROAS는 <b data-draw="t_roas" data-source="kpi_cards" data-field="value" data-where="key=roas">—</b></span>
+    </p>
+    <p class="gy-cap" id="take-note" hidden>일자·예산 달성은 캠페인 전체 누적 기준이고, DB CPA·예약DB·ROAS는 위에서 선택한 기간 기준이에요.</p>
+    <span data-draw="t_flag" data-source="daily_p"></span>
+    <div class="gy-tabsw">
+      <nav class="gy-tabs" role="tablist" aria-label="대시보드 탭">
+        <button class="gy-tab" role="tab" data-tab="overview" aria-selected="true">캠페인 개요</button>
+        <button class="gy-tab" role="tab" data-tab="meta" aria-selected="false">메타 상세 효율</button>
+        <button class="gy-tab" role="tab" data-tab="group" aria-selected="false">그룹별 효율</button>
+        <button class="gy-tab" role="tab" data-tab="creative" aria-selected="false">소재별 효율</button>
+        <button class="gy-tab" role="tab" data-tab="library" aria-selected="false">소재 라이브러리</button>
+      </nav>
+    </div>
+    <div class="gy-period">
+      <span class="gy-lab">기간</span>
+      <div class="gy-seg" role="group" aria-label="기간 빠른 선택">
+        <button type="button" data-preset="all" aria-pressed="true">전체</button>
+        <button type="button" data-preset="14" aria-pressed="false">최근 14일</button>
+        <button type="button" data-preset="7" aria-pressed="false">최근 7일</button>
+      </div>
+      <input type="date" class="gy-date" data-draw="pd_start" data-source="daily_g" aria-label="시작일">
+      <span class="gy-lab">~</span>
+      <input type="date" class="gy-date" data-draw="pd_end" data-source="daily_g" aria-label="종료일">
+      <span class="gy-lab" style="margin-left:6px">광고비 기준</span>
+      <div class="gy-seg" role="group" aria-label="광고비 기준">
+        <button type="button" data-basis="net" aria-pressed="true">Net</button>
+        <button type="button" data-basis="gross" aria-pressed="false">Gross (×1.1)</button>
+      </div>
+      <span class="gy-chip" data-draw="hd_range" data-source="daily_p">—</span>
+    </div>
+  </header>
+
+  <!-- 1. 캠페인 개요 -->
+  <section class="gy-sec" id="overview">
+    <div class="gy-grp"><b>유입 지표</b><span>노출 → 클릭</span></div>
+    <div class="gy-cw"><div class="gy-cards n6" data-draw="ov_cards_in" data-source="kpi_cards daily_p">—</div></div>
+    <div class="gy-grp"><b>전환 지표</b><span>DB → 예약 → 결제</span></div>
+    <div class="gy-cw"><div class="gy-cards n8" data-draw="ov_cards_cv" data-source="kpi_cards daily_p">—</div></div>
+    <p class="gy-cap">추세선은 선택 기간의 일별 값이고, 전일 대비는 선택 기간의 마지막 날(<b data-draw="ov_dd" data-source="kpi_cards" data-field="date" data-where="key=cost">—</b>)을 그 전날과 비교한 값이에요.</p>
+
+    <div class="gy-grid2">
+      <div class="gy-card">
+        <div class="gy-ch"><h2 class="gy-h2" id="ov-c1-h">일별 광고비와 DB</h2><span class="gy-sub">막대 광고비 · 선 DB</span></div>
+        <div class="gy-chart" data-draw="ov_c1" data-source="daily_p">—</div>
+      </div>
+      <div class="gy-card">
+        <div class="gy-ch"><h2 class="gy-h2" id="ov-c2-h">일별 DB CPA</h2><span class="gy-sub">점선은 목표</span></div>
+        <div class="gy-chart" data-draw="ov_c2" data-source="daily_p kpi_cards">—</div>
+      </div>
+    </div>
+
+    <div class="gy-card">
+      <div class="gy-ch"><h2 class="gy-h2" id="ov-fun-h">퍼널</h2><span class="gy-sub">막대는 로그 눈금, 오른쪽은 직전 단계 대비 전환율</span></div>
+      <div class="gy-fun" data-draw="ov_funnel" data-source="funnel_steps">—</div>
+    </div>
+
+    <div class="gy-card">
+      <div class="gy-ch"><h2 class="gy-h2" id="ov-camp-h">캠페인별 성과</h2><span class="gy-sub">캠페인 합계 아래에 타겟팅별로 보여줘요</span></div>
+      <p class="gy-note" style="margin-bottom:8px">광고 세팅 시트의 캠페인(결가점·미팅파티)과 타겟팅(Advantage+·LAL·interest_economic·interest_marriage) 기준이에요. 위쪽 기간 선택에 맞춰 바뀌어요.</p>
+      <p class="gy-lg"><span><i style="background:color-mix(in srgb,var(--gy-ac) 22%,transparent)"></i>표 평균보다 좋은 값</span><span>DB 10건 미만 행은 칠하지 않아요</span></p>
+      <div class="gy-tw">
+        <table class="gy-table" id="tb_camp" data-source="camp_tree" data-row-key="id">
+          <thead><tr><th class="gy-gh" colspan="2"></th><th class="gy-gh" colspan="6">유입</th><th class="gy-gh cv" colspan="8">전환</th></tr><tr><th class="l" data-field="name">캠페인 / 타겟팅</th><th data-field="n">광고 수</th><th data-field="cost">광고비</th><th data-field="imp">노출</th><th data-field="clk">클릭</th><th data-field="ctr">CTR</th><th data-field="cpc">CPC</th><th data-field="cpm">CPM</th><th data-field="db">DB</th><th data-field="cpa">DB CPA</th><th data-field="cvr">CVR</th><th data-field="rsv">예약DB</th><th data-field="rsv_cpa">예약 CPA</th><th data-field="pay">결제</th><th data-field="fee">가입비 매출</th><th data-field="roas">ROAS</th></tr></thead>
+          <tbody data-draw="ov_camp_body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 메타 상세 효율 -->
+  <section class="gy-sec" id="meta" hidden>
+    <div class="gy-bar">
+      <span class="gy-lab">캠페인</span>
+      <select class="dash-select" data-draw="mt_select" data-source="campaigns" aria-label="캠페인 선택"></select>
+      <span class="gy-lab">기간은 위쪽 설정을 따라요</span>
+    </div>
+    <div class="gy-grp"><b>유입</b><span>노출 → 클릭 효율</span></div>
+    <div class="gy-grid2">
+      <div class="gy-card">
+        <div class="gy-ch"><h2 class="gy-h2" id="mt-c1-h">노출 · CPM</h2><span class="gy-sub">막대 노출 · 선 CPM</span></div>
+        <div class="gy-chart" data-draw="mt_c1" data-source="meta_daily">—</div>
+      </div>
+      <div class="gy-card">
+        <div class="gy-ch"><h2 class="gy-h2" id="mt-c2-h">클릭 · CTR</h2><span class="gy-sub">막대 클릭 · 선 CTR</span></div>
+        <div class="gy-chart" data-draw="mt_c2" data-source="meta_daily">—</div>
+      </div>
+      <div class="gy-card">
+        <div class="gy-ch"><h2 class="gy-h2" id="mt-c3-h">광고비 · CPC</h2><span class="gy-sub">막대 광고비 · 선 CPC</span></div>
+        <div class="gy-chart" data-draw="mt_c3" data-source="meta_daily">—</div>
+      </div>
+    </div>
+    <div class="gy-grp"><b>전환</b><span>DB → 예약 → 결제 효율</span></div>
+    <div class="gy-grid2">
+      <div class="gy-card">
+        <div class="gy-ch"><h2 class="gy-h2" id="mt-c4-h">DB · DB CPA</h2><span class="gy-sub">막대 DB · 선 DB CPA</span></div>
+        <div class="gy-chart" data-draw="mt_c4" data-source="meta_daily">—</div>
+      </div>
+      <div class="gy-card">
+        <div class="gy-ch"><h2 class="gy-h2" id="mt-c5-h">예약DB · 예약 CPA</h2><span class="gy-sub">막대 예약DB · 선 예약 CPA</span></div>
+        <div class="gy-chart" data-draw="mt_c5" data-source="meta_daily">—</div>
+      </div>
+      <div class="gy-card">
+        <div class="gy-ch"><h2 class="gy-h2" id="mt-c6-h">가입비 매출 · ROAS</h2><span class="gy-sub">막대 가입비 매출 · 선 ROAS</span></div>
+        <div class="gy-chart" data-draw="mt_c6" data-source="meta_daily">—</div>
+      </div>
+    </div>
+    <div class="gy-card">
+      <div class="gy-ch"><h2 class="gy-h2" id="mt-tb-h">일자별 성과</h2><span class="gy-sub">캠페인을 골라 일자별로 볼 수 있어요</span></div>
+      <div class="gy-bar" style="margin-bottom:8px">
+        <span class="gy-lab">캠페인</span>
+        <select class="dash-select" data-draw="mt_select2" data-source="campaigns" aria-label="일자별 표 캠페인 선택"></select>
+      </div>
+      <p class="gy-lg"><span><i style="background:color-mix(in srgb,var(--gy-ac) 22%,transparent)"></i>표 평균보다 좋은 값</span></p>
+      <div class="gy-tw">
+        <table class="gy-table" id="tb_meta" data-source="meta_daily" data-row-key="date" data-sortable>
+          <thead><tr><th class="gy-gh" colspan="1"></th><th class="gy-gh" colspan="6">유입</th><th class="gy-gh cv" colspan="8">전환</th></tr><tr><th class="l" data-field="date" data-sort="date">일자</th><th data-field="cost" data-sort="cost">광고비</th><th data-field="imp" data-sort="imp">노출</th><th data-field="clk" data-sort="clk">클릭</th><th data-field="ctr" data-sort="ctr">CTR</th><th data-field="cpc" data-sort="cpc">CPC</th><th data-field="cpm" data-sort="cpm">CPM</th><th data-field="db" data-sort="db">DB</th><th data-field="cpa" data-sort="cpa">DB CPA</th><th data-field="cvr" data-sort="cvr">CVR</th><th data-field="rsv" data-sort="rsv">예약DB</th><th data-field="rsv_cpa" data-sort="rsv_cpa">예약 CPA</th><th data-field="pay" data-sort="pay">결제</th><th data-field="fee" data-sort="fee">가입비 매출</th><th data-field="roas" data-sort="roas">ROAS</th></tr></thead>
+          <tbody data-draw="mt_daily_body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 그룹별 효율 -->
+  <section class="gy-sec" id="group" hidden>
+    <div class="gy-bar">
+      <span class="gy-lab">묶어서 보기</span>
+      <div class="gy-seg" role="group" aria-label="묶는 기준">
+        <button type="button" data-dim="캠페인 × 타겟팅" aria-pressed="true">캠페인 × 타겟팅</button>
+        <button type="button" data-dim="타겟팅" aria-pressed="false">타겟팅별</button>
+        <button type="button" data-dim="캠페인" aria-pressed="false">캠페인별</button>
+      </div>
+      <span class="gy-lab">캠페인</span>
+      <select class="dash-select" data-draw="gp_camp" data-source="group_agg" aria-label="캠페인 선택"></select>
+    </div>
+    <p class="gy-note">그룹은 광고 세팅 시트의 캠페인(결가점·미팅파티)과 타겟팅(Advantage+·LAL·interest_economic·interest_marriage)을 섞어서 만들었어요. 위쪽 기간 선택에 맞춰 바뀌어요.</p>
+    <div class="gy-grid2">
+      <div class="gy-card">
+        <div class="gy-ch"><h2 class="gy-h2" id="gp-c1-h">DB CPA</h2><span class="gy-sub">낮은 순 · 진한 막대가 최저</span></div>
+        <div class="gy-chart-s" data-draw="gp_c1" data-source="group_agg">—</div>
+      </div>
+      <div class="gy-card">
+        <div class="gy-ch"><h2 class="gy-h2" id="gp-c2-h">CTR</h2><span class="gy-sub">높은 순 · 진한 막대가 최고</span></div>
+        <div class="gy-chart-s" data-draw="gp_c2" data-source="group_agg">—</div>
+      </div>
+      <div class="gy-card">
+        <div class="gy-ch"><h2 class="gy-h2" id="gp-c3-h">DB → 예약 전환율</h2><span class="gy-sub">높은 순 · 진한 막대가 최고</span></div>
+        <div class="gy-chart-s" data-draw="gp_c3" data-source="group_agg">—</div>
+      </div>
+      <div class="gy-card">
+        <div class="gy-ch"><h2 class="gy-h2" id="gp-c4-h">ROAS</h2><span class="gy-sub">높은 순 · 진한 막대가 최고</span></div>
+        <div class="gy-chart-s" data-draw="gp_c4" data-source="group_agg">—</div>
+      </div>
+    </div>
+    <div class="gy-card">
+      <div class="gy-ch"><h2 class="gy-h2" id="gp-tb-h">그룹별 성과</h2><span class="gy-sub">열 이름을 누르면 정렬돼요</span></div>
+      <p class="gy-lg"><span><i style="background:color-mix(in srgb,var(--gy-ac) 22%,transparent)"></i>표 평균보다 좋은 값</span><span>DB 10건 미만 행은 칠하지 않아요</span></p>
+      <div class="gy-tw">
+        <table class="gy-table" id="tb_group" data-source="group_agg" data-row-key="id" data-sortable>
+          <thead><tr><th class="gy-gh" colspan="2"></th><th class="gy-gh" colspan="6">유입</th><th class="gy-gh cv" colspan="9">전환</th></tr><tr><th class="l" data-field="name" data-sort="name">그룹</th><th data-field="n" data-sort="n">광고 수</th><th data-field="cost" data-sort="cost">광고비</th><th data-field="imp" data-sort="imp">노출</th><th data-field="clk" data-sort="clk">클릭</th><th data-field="ctr" data-sort="ctr">CTR</th><th data-field="cpc" data-sort="cpc">CPC</th><th data-field="cpm" data-sort="cpm">CPM</th><th data-field="db" data-sort="db">DB</th><th data-field="cpa" data-sort="cpa">DB CPA</th><th data-field="cvr" data-sort="cvr">CVR</th><th data-field="rsv" data-sort="rsv">예약DB</th><th data-field="rsv_cpa" data-sort="rsv_cpa">예약 CPA</th><th data-field="rsv_rate" data-sort="rsv_rate">DB→예약</th><th data-field="pay" data-sort="pay">결제</th><th data-field="fee" data-sort="fee">가입비 매출</th><th data-field="roas" data-sort="roas">ROAS</th></tr></thead>
+          <tbody data-draw="gp_body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 소재별 효율 -->
+  <section class="gy-sec" id="creative" hidden>
+    <div class="gy-bar">
+      <span class="gy-lab">소구유형</span>
+      <select class="dash-select" data-draw="cr_angle" data-source="angles_agg" aria-label="소구유형 선택"></select>
+      <span class="gy-lab">최소 광고비</span>
+      <select class="dash-select" id="cr-min" aria-label="최소 광고비">
+        <option value="0">전체</option>
+        <option value="100000">10만원 이상</option>
+        <option value="500000">50만원 이상</option>
+        <option value="1000000">100만원 이상</option>
+      </select>
+      <span class="gy-lab">최소 DB</span>
+      <select class="dash-select" id="cr-mindb" aria-label="최소 DB">
+        <option value="0" selected>전체</option>
+        <option value="5">5건 이상</option>
+        <option value="10">10건 이상</option>
+        <option value="30">30건 이상</option>
+      </select>
+      <input class="gy-search" id="cr-q" type="search" placeholder="소재명 검색" aria-label="소재명 검색">
+    </div>
+    <p class="gy-note">표본이 작은 소재는 단가가 크게 흔들려서, 필요하면 '최소 DB'로 DB가 적은 소재를 숨길 수 있어요. 기간은 위쪽 설정을 따라요.</p>
+
+    <div class="gy-card">
+      <div class="gy-ch"><h2 class="gy-h2" id="cr-top-h">항목별 TOP 5 소재</h2><span class="gy-sub">같은 광고명은 캠페인을 합쳐서 계산</span></div>
+      <div class="gy-bar" style="margin-bottom:10px">
+        <span class="gy-lab">항목</span>
+        <select class="dash-select" id="cr-metric" aria-label="TOP 5 항목 선택">
+          <option value="cpa" selected>DB CPA 낮은 순 TOP 5</option>
+          <option value="ctr">CTR 높은 순 TOP 5</option>
+          <option value="cpc">CPC 낮은 순 TOP 5</option>
+          <option value="cvr">CVR 높은 순 TOP 5</option>
+          <option value="db">DB 많은 순 TOP 5</option>
+          <option value="rsv_rate">DB→예약 전환율 높은 순 TOP 5</option>
+          <option value="rsv_cpa">예약 CPA 낮은 순 TOP 5</option>
+          <option value="roas">ROAS 높은 순 TOP 5</option>
+          <option value="cost">광고비 많은 순 TOP 5</option>
+        </select>
+      </div>
+      <p class="gy-cap" id="cr-img-none" hidden>소재 이미지가 아직 등록되지 않아 이미지 자리는 비어 있어요. 이미지를 받으면 소재명이 같은 칸에 자동으로 들어가요.</p>
+      <p class="gy-cap" id="cr-img-some" hidden>등록된 이미지가 없는 소재는 이미지 자리가 비어 있어요.</p>
+      <span data-draw="cr_img_flag" data-source="creative_images"></span>
+      <div class="gy-top5" data-draw="cr_top" data-source="ads_agg creative_images">—</div>
+    </div>
+
+    <div class="gy-bar">
+      <span class="gy-lab">묶는 기준</span>
+      <div class="gy-seg" role="group" aria-label="유형 묶는 기준">
+        <button type="button" data-grp="소구유형" aria-pressed="true">소구유형</button>
+        <button type="button" data-grp="스타일" aria-pressed="false">스타일</button>
+      </div>
+      <span class="gy-lab">소구유형은 정보형·공감형·질문형·후킹형, 스타일은 인물형·텍스트형·캐릭터형이에요</span>
+    </div>
+    <div class="gy-grid2">
+      <div class="gy-card">
+        <div class="gy-ch"><h2 class="gy-h2" id="cr-a1-h">유형별 DB CPA</h2><span class="gy-sub">낮은 순 · DB 10건 이상</span></div>
+        <div class="gy-chart-s" data-draw="cr_ang_c1" data-source="angles_agg">—</div>
+      </div>
+      <div class="gy-card">
+        <div class="gy-ch"><h2 class="gy-h2" id="cr-a2-h">유형별 CTR</h2><span class="gy-sub">높은 순 · DB 10건 이상</span></div>
+        <div class="gy-chart-s" data-draw="cr_ang_c2" data-source="angles_agg">—</div>
+      </div>
+    </div>
+
+    <div class="gy-card">
+      <div class="gy-ch"><h2 class="gy-h2" id="cr-an-h">유형별 성과</h2><span class="gy-sub">이미지 파일명(날짜_유형_소재명_스타일_훅)에서 읽은 속성으로 분류</span></div>
+      <p class="gy-lg"><span><i style="background:color-mix(in srgb,var(--gy-ac) 22%,transparent)"></i>표 평균보다 좋은 값</span><span>DB 10건 미만 행은 칠하지 않아요</span></p>
+      <div class="gy-tw">
+        <table class="gy-table" id="tb_angle" data-source="angles_agg" data-row-key="id" data-sortable>
+          <thead><tr><th class="gy-gh" colspan="2"></th><th class="gy-gh" colspan="6">유입</th><th class="gy-gh cv" colspan="9">전환</th></tr><tr><th class="l" data-field="angle" data-sort="angle">유형</th><th data-field="n" data-sort="n">광고 수</th><th data-field="cost" data-sort="cost">광고비</th><th data-field="imp" data-sort="imp">노출</th><th data-field="clk" data-sort="clk">클릭</th><th data-field="ctr" data-sort="ctr">CTR</th><th data-field="cpc" data-sort="cpc">CPC</th><th data-field="cpm" data-sort="cpm">CPM</th><th data-field="db" data-sort="db">DB</th><th data-field="cpa" data-sort="cpa">DB CPA</th><th data-field="cvr" data-sort="cvr">CVR</th><th data-field="rsv" data-sort="rsv">예약DB</th><th data-field="rsv_cpa" data-sort="rsv_cpa">예약 CPA</th><th data-field="rsv_rate" data-sort="rsv_rate">DB→예약</th><th data-field="pay" data-sort="pay">결제</th><th data-field="fee" data-sort="fee">가입비 매출</th><th data-field="roas" data-sort="roas">ROAS</th></tr></thead>
+          <tbody data-draw="cr_angles_body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="gy-card">
+      <div class="gy-ch"><h2 class="gy-h2" id="cr-ad-h">소재별 성과</h2><span class="gy-sub">위의 소구유형·최소 광고비·최소 DB·검색어가 함께 적용돼요</span></div>
+      <p class="gy-lg"><span><i style="background:color-mix(in srgb,var(--gy-ac) 22%,transparent)"></i>표 평균보다 좋은 값</span><span>열 이름을 누르면 정렬돼요</span></p>
+      <div class="gy-tw">
+        <table class="gy-table" id="tb_ads" data-source="ads_agg" data-row-key="ad" data-sortable>
+          <thead><tr><th class="gy-gh" colspan="2"></th><th class="gy-gh" colspan="6">유입</th><th class="gy-gh cv" colspan="9">전환</th></tr><tr><th class="l" data-field="ad" data-sort="ad">소재</th><th class="l" data-field="promo" data-sort="promo">구분</th><th data-field="cost" data-sort="cost">광고비</th><th data-field="imp" data-sort="imp">노출</th><th data-field="clk" data-sort="clk">클릭</th><th data-field="ctr" data-sort="ctr">CTR</th><th data-field="cpc" data-sort="cpc">CPC</th><th data-field="cpm" data-sort="cpm">CPM</th><th data-field="db" data-sort="db">DB</th><th data-field="cpa" data-sort="cpa">DB CPA</th><th data-field="cvr" data-sort="cvr">CVR</th><th data-field="rsv" data-sort="rsv">예약DB</th><th data-field="rsv_cpa" data-sort="rsv_cpa">예약 CPA</th><th data-field="rsv_rate" data-sort="rsv_rate">DB→예약</th><th data-field="pay" data-sort="pay">결제</th><th data-field="fee" data-sort="fee">가입비 매출</th><th data-field="roas" data-sort="roas">ROAS</th></tr></thead>
+          <tbody data-draw="cr_ads_body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="gy-card gy-soon" id="cr-fatigue">
+      <div class="gy-ch"><h2 class="gy-h2" id="cr-fatigue-h">소재 피로도</h2><span class="gy-chip">준비 중</span></div>
+      <p class="gy-cap">일자 × 소재 단위 RAW 데이터를 받으면 이 자리에 채워져요. 지금은 12/01 하루치만 있어서 그릴 수 없어요. 며칠 쌓이면 이 자리에 채워져요.</p>
+      <ul>
+        <li>게재 일수별 CTR·CPM 추이와 빈도 상승 곡선</li>
+        <li>소재별 DB 단가 일별 추이와 교체 시점 알림</li>
+        <li>광고명 규칙(소구·스타일·포맷·훅)별 평균 성과 비교</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5. 소재 라이브러리 -->
+  <section class="gy-sec" id="library" hidden>
+    <div class="gy-card">
+      <div class="gy-ch"><h2 class="gy-h2" id="lib-g-h">소재 라이브러리</h2><span class="gy-sub">광고 세팅 시트의 소재 · 이미지 · 속성</span></div>
+      <p class="gy-cap">소구유형(정보형·공감형·질문형·후킹형)과 스타일(인물형·텍스트형·캐릭터형)은 이미지 파일명(날짜_유형_소재명_스타일_훅)에서 읽었고, 핵심 문구는 이미지에서 읽었어요. 광고명은 날짜_유형_소재명_타겟 형태라서, 같은 소재가 타겟마다 광고 1개씩 붙어요.</p>
+      <div class="gy-lib" data-draw="lib_gallery" data-source="creative_master creative_images">—</div>
+    </div>
+    <div class="gy-card">
+      <div class="gy-ch"><h2 class="gy-h2" id="lib-s-h">광고 세팅 현황</h2><span class="gy-sub">트래킹 코드(ref_code)는 광고마다 하나예요</span></div>
+      <div class="gy-note gy-dup" data-draw="lib_dup" data-source="setup_dupes"></div>
+      <p class="gy-cap" style="margin:8px 0">가연 DB에 트래킹 코드가 남아 있으면, 코드로 광고 단위 DB·예약·결제를 메타 광고비와 맞출 수 있어요. 열 이름을 누르면 정렬돼요.</p>
+      <div class="gy-tw">
+        <table class="gy-table" id="tb_setup" data-source="setup_active" data-row-key="ref_code" data-sortable>
+          <thead><tr>
+            <th class="l" data-field="ref_code" data-sort="ref_code">트래킹 코드</th>
+            <th class="l" data-field="campaign" data-sort="campaign">캠페인</th>
+            <th class="l" data-field="target" data-sort="target">타겟팅</th>
+            <th class="l" data-field="ad" data-sort="ad">광고명</th>
+            <th class="l" data-field="check" data-sort="check">확인</th>
+          </tr></thead>
+          <tbody data-draw="lib_setup_body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+<script src="vendor/d3.min.js"></script>
+<script src="js/dash-shim.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

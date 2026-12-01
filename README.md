@@ -1,0 +1,81 @@
+# 가연 META 소재 분석 대시보드 (정적 사이트)
+
+서버 없이 파일만으로 동작하는 사이트예요. Vercel 같은 정적 호스팅에 그대로 올리면 돼요.
+탭은 캠페인 개요 / 메타 상세 효율 / 그룹별 효율(캠페인 × 타겟팅) / 소재별 효율 / 소재 라이브러리 5개예요.
+
+## 폴더 구조
+
+| 경로 | 내용 |
+|---|---|
+| `index.html` | 화면 틀 |
+| `js/app.js` | 화면·계산 로직 (조정 가능한 값은 아래 "값 조정 위치" 참고) |
+| `js/dash-shim.js` | `data/` 폴더의 JSON을 불러오는 얇은 런타임 |
+| `data/*.json` | 대시보드에 보이는 데이터 |
+| `images/` | 소재 이미지 (TOP 5 카드·소재 라이브러리용) |
+| `fonts/`, `vendor/` | Pretendard 폰트, d3 (외부 CDN 없이 동작) |
+| `vercel.json` | 검색 노출 차단·데이터 캐시 설정 |
+
+## 로컬에서 먼저 보기
+
+`index.html`을 더블클릭하면 데이터를 못 불러와요. 폴더에서 아래처럼 실행하세요.
+
+```
+npx serve .
+```
+
+## Git / Vercel
+
+1. 이 폴더를 **Private** GitHub 저장소에 올려요. (광고비·전환 데이터가 들어 있어요)
+   ```
+   git init && git add . && git commit -m "가연 META 소재 분석 대시보드"
+   git branch -M main
+   git remote add origin https://github.com/<계정>/<저장소>.git
+   git push -u origin main
+   ```
+2. Vercel에서 프로젝트에 이 저장소를 연결해요. Framework Preset은 `Other`, Build Command와 Output Directory는 비워 두세요.
+3. 이후 `main`에 push할 때마다 자동으로 다시 배포돼요.
+
+## 현재 데이터
+
+`디플랜360_가연_Daily_Report_261202.xlsx`(기준일 12/01)의 `RAW_매체` 시트를 그대로 옮긴 값이에요. 리포트 Summary와 합계가 같아요(광고비 ₩233,147 · 노출 13,241 · 클릭 428 · DB 9 · 예약 1).
+
+## 매일 데이터 업데이트
+
+`data/ads.json` 한 파일에 **일자 × 광고** 행을 이어 붙이면 돼요. 일별·캠페인별·타겟팅별·소재별 화면이 모두 이 파일에서 계산돼요. 광고비는 리포트의 **광고비(Net, VAT-) 그대로** 넣으세요. 화면에서 Gross를 고르면 ×1.1로 보여줘요.
+
+| `RAW_매체` 열 | `ads.json` 필드 |
+|---|---|
+| 일자 | `date` (YYYY-MM-DD) |
+| 캠페인 | `camp` (결가점 / 미팅파티) |
+| 광고세트명 | `adset` |
+| 광고명 | `ad` (광고 세팅 시트의 소재명과 똑같이) |
+| 노출 / 클릭 | `imp` / `clk` |
+| 광고비 | `cost` |
+| 총DB / 남성DB / 여성DB | `db` / `db_m` / `db_f` |
+| 예약DB / 결제수 / 가입비 | `rsv` / `pay` / `fee` |
+
+CTR, CPC, CPM, CVR, DB CPA, 예약 CPA, ROAS는 화면이 합계에서 다시 계산하니 넣지 않아도 돼요.
+
+| 그 밖의 파일 | 내용 |
+|---|---|
+| `campaigns.json` | 캠페인 목록 (캠페인 드롭다운). 연애유형 캠페인이 시작하면 한 줄 추가 |
+| `ad_setup.json` | 광고 세팅 시트(트래킹 코드·타겟팅·광고명) |
+| `creative_master.json` | 소재별 속성: concept(소재 이름), appeal(소구유형), style(스타일), gender, copy, **active** |
+| `creative_images.json` | 소재 키(날짜_유형_소재명) → 이미지 경로(`images/파일명`) |
+
+- 광고명은 `날짜_유형_소재명_타겟`(예: `20261201_이미지_송년모임_ALC`) 규칙이에요. 끝의 타겟(`_ALC`, `_LAL`, `_interest_economic`, `_interest_marriage`)을 뗀 소재 키로 `creative_master.json`·`creative_images.json`을 찾아요. 마스터에 없는 소재는 '미분류'로 잡혀요.
+- 인연 소재는 `creative_master.json`에서 `active: false`라 대시보드에 보이지 않아요(광고 세팅 표 4줄도 숨김). 나중에 추가할 때 `true`로 바꾸세요.
+- 새 소재를 추가할 때는 `ad_setup.json`, `creative_master.json`, `creative_images.json`에 줄을 더하고 이미지를 `images/`에 넣어요.
+
+## 값 조정 위치 (`js/app.js`)
+
+- `kpi_cards` 계산 안의 `T=30000`: DB CPA 목표(Net 기준, Gross를 고르면 ×1.1로 맞춰 비교해요).
+- `ads_g` 계산 안의 `1.1`: Gross 환산 계수(수수료 10%).
+- `campaign_progress` 안의 `START`, `END`, `BUDGET`: 캠페인 기간(12/01~12/31)과 예산(₩20,000,000 Net).
+- `MIN_DB`: 표 색칠·유형별 차트의 최소 표본(DB 건수).
+
+## 주의
+
+- 정적 사이트는 주소를 아는 사람이면 누구나 볼 수 있어요. `data/*.json` 파일도 주소로 바로 열려요. 배포 전에 Vercel의 접근 보호 기능(플랜에 따라 범위가 달라요)이나 별도 인증을 꼭 설정하세요.
+- `data/`에 이름·연락처 같은 개인정보는 넣지 마세요.
+- Pretendard 폰트는 SIL Open Font License, d3는 ISC 라이선스예요 (`fonts/`, `vendor/`에 원문 포함).
