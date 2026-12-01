@@ -594,6 +594,20 @@
     });
   }
   dateDraw('pd_start','start'); dateDraw('pd_end','end');
+  const PAGE_T0=new Date();
+  const fmtT=d=>d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});
+  dash.draw('hd_fresh',el=>{
+    const g=dash.data('daily_g');
+    const last=(g.status==='ok'&&g.data.length)?g.data[g.data.length-1].date:null;
+    const at=(dash.loadedAt&&dash.loadedAt())||PAGE_T0;
+    el.textContent=(last?'데이터 '+fmtD2(last)+'까지 · ':'')+fmtT(at)+' 불러옴';
+  });
+  const refreshBtn=document.getElementById('gy-refresh');
+  if(refreshBtn) refreshBtn.addEventListener('click',()=>{
+    refreshBtn.disabled=true; refreshBtn.textContent='불러오는 중…';
+    const done=()=>{ refreshBtn.disabled=false; refreshBtn.textContent='↻ 새로고침'; };
+    if(dash.reload){ Promise.resolve(dash.reload()).then(done,done); } else { location.reload(); }
+  });
   dash.draw('hd_basis',el=>{
     const g=dash.params().basis==='gross';
     el.textContent='광고비 '+(g?'Gross':'Net')+', VAT-';
