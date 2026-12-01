@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "30 0 * * *"
-  workflow_dispatch:
+    - cron: "30 0 * * *"   # 매일 09:30 (KST). GitHub 예약 실행은 몇 분~수십 분 밀릴 수 있어요.
+  workflow_dispatch:        # Actions 탭에서 'Run workflow' 로 바로 실행
 
 permissions:
   contents: write
@@ -25,7 +25,7 @@ jobs:
     env:
       SHEET_CSV_URL: ${{ secrets.SHEET_CSV_URL }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: 시트 → data/ads.json
         if: ${{ github.event_name != 'push' && env.SHEET_CSV_URL != '' }}
@@ -44,11 +44,11 @@ jobs:
             git push
           fi
 
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
         with:
           path: .
 
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
