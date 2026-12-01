@@ -1,12 +1,11 @@
 /* 가연 META 소재 분석 대시보드 — 화면·계산 로직
-   조정할 값: CPA_TARGET(DB CPA 목표), MIN_DB(최소 표본), 각 계산의 G=1.1(Gross 계수),
+   조정할 값: kpi_cards 계산 안의 T=30000(DB CPA 목표, Net 기준), ads_g 계산 안의 1.1(Gross 환산 계수),
    campaign_progress 안의 START/END/BUDGET(캠페인 기간·예산) */
 (function(){
   /* ---------- 상태·상수 ---------- */
   const S={dim:'캠페인 × 타겟팅',grp:'소구유형',angle:'',minCost:0,minDb:0,q:'',sort:{},tab:'overview',metric:'cpa'};
   const TABS=['overview','meta','group','creative','library'];
-    const MIN_DB=10;        // 표 색칠·소구유형 순위의 최소 표본(DB 건수)
-  const PAL={bar:'#F3A6BC',line:'#C2305F',acc:'#E0577F'};
+    const PAL={bar:'#F3A6BC',line:'#C2305F',acc:'#E0577F'};
 
   /* ---------- 포맷터 ---------- */
   const NF=new Intl.NumberFormat('ko-KR');
@@ -98,26 +97,6 @@
       const done=Math.max(0,Math.min(total,Math.round((ms(last)-ms(START))/86400000)+1));
       const spent=rows.reduce((a,r)=>a+(r.cost||0),0);
       return [{date:last,days_done:done,days_total:total,day_pct:done/total,spent:spent,budget:BUDGET,budget_pct:spent/BUDGET}];
-    }
-  });
-
-  dash.calc('setup_active',{
-    inputs:['ad_setup','creative_master'],
-    title:'광고 세팅 (숨김 소재 제외)',
-    description:'광고 세팅 시트의 줄에서, 소재 마스터에 active가 false로 적힌 소재(아직 세팅 전인 소재)의 광고는 빼요. 나중에 추가할 때 마스터에서 true로 바꾸면 다시 보여요.',
-    fn:(rows,master)=>{
-      const off=new Set(master.filter(m=>m.active===false).map(m=>m.ckey));
-      return rows.filter(r=>!off.has(r.ckey));
-    }
-  });
-  dash.calc('setup_dupes',{
-    inputs:['setup_active'],
-    title:'광고명이 겹치는 줄',
-    description:'광고 세팅 시트에서 광고명이 같은 줄을 찾아 트래킹 코드를 모아요. 이름이 같으면 광고 단위로 구분할 수 없어요.',
-    fn:(rows)=>{
-      const m=new Map();
-      rows.forEach(r=>{ const a=m.get(r.ad)||{ad:r.ad,n:0,list:[]}; a.n++; a.list.push(r.ref_code); m.set(r.ad,a); });
-      return [...m.values()].filter(a=>a.n>1).map(a=>({ad:a.ad,n:a.n,codes:a.list.join(', ')}));
     }
   });
 
@@ -458,7 +437,6 @@
     tb_angle:{ds:'angles_agg',body:'cr_angles_body',key:["id"],def:["cost", "desc"],dim:'grp',cols:[{k:'angle',kind:'name'},{k:'n',f:f0},{k:'cost',f:fW,bar:1},{k:'imp',f:f0},{k:'clk',f:f0},{k:'ctr',f:fP2,heat:'hi'},{k:'cpc',f:fW,heat:'lo'},{k:'cpm',f:fW},{k:'db',f:f0,bar:1},{k:'cpa',f:fW,heat:'lo'},{k:'cvr',f:fP2,heat:'hi'},{k:'rsv',f:f0},{k:'rsv_cpa',f:fW,heat:'lo'},{k:'rsv_rate',f:fP2,heat:'hi'},{k:'pay',f:f0},{k:'fee',f:fW},{k:'roas',f:fP,heat:'hi'}]},
     tb_ads:{ds:'ads_agg',body:'cr_ads_body',key:["ad"],def:["cost", "desc"],filter:true,cols:[{k:'ad',kind:'name'},{k:'promo',kind:'chip'},{k:'cost',f:fW,bar:1},{k:'imp',f:f0},{k:'clk',f:f0},{k:'ctr',f:fP2,heat:'hi'},{k:'cpc',f:fW,heat:'lo'},{k:'cpm',f:fW},{k:'db',f:f0,bar:1},{k:'cpa',f:fW,heat:'lo'},{k:'cvr',f:fP2,heat:'hi'},{k:'rsv',f:f0},{k:'rsv_cpa',f:fW,heat:'lo'},{k:'rsv_rate',f:fP2,heat:'hi'},{k:'pay',f:f0},{k:'fee',f:fW},{k:'roas',f:fP,heat:'hi'}]}
   };
-  T.tb_setup={ds:'setup_active',body:'lib_setup_body',key:['ref_code'],def:['ref_code','asc'],cols:[{k:'ref_code',kind:'name'},{k:'campaign',kind:'name'},{k:'target',kind:'name'},{k:'ad',kind:'name'},{k:'check',kind:'note'}]};
   function cmpVal(a,b,dir){
     const an=a==null, bn=b==null;
     if(an&&bn) return 0; if(an) return 1; if(bn) return -1;
@@ -524,7 +502,7 @@
               const p=Math.max(0,Math.min(100,v/mx[c.k]*100));
               td.style.backgroundImage='linear-gradient(270deg,'+tint(16)+' '+p+'%,transparent '+p+'%)';
             }
-            if(c.heat&&!total&&v!=null&&base[c.k]!=null&&(r.db||0)>=MIN_DB&&!(c.k==='rsv_cpa'&&!r.rsv)){
+            if(c.heat&&!total&&v!=null&&base[c.k]!=null&&!(c.k==='rsv_cpa'&&!r.rsv)){
               const good=c.heat==='lo'?v<=base[c.k]:v>=base[c.k];
               if(good) td.style.backgroundColor=tint(20);
             }
@@ -594,6 +572,20 @@
     });
   }
   dateDraw('pd_start','start'); dateDraw('pd_end','end');
+  const PAGE_T0=new Date();
+  const fmtT=d=>d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});
+  dash.draw('hd_fresh',el=>{
+    const g=dash.data('daily_g');
+    const last=(g.status==='ok'&&g.data.length)?g.data[g.data.length-1].date:null;
+    const at=(dash.loadedAt&&dash.loadedAt())||PAGE_T0;
+    el.textContent=(last?'데이터 '+fmtD2(last)+'까지 · ':'')+fmtT(at)+' 불러옴';
+  });
+  const refreshBtn=document.getElementById('gy-refresh');
+  if(refreshBtn) refreshBtn.addEventListener('click',()=>{
+    refreshBtn.disabled=true; refreshBtn.textContent='불러오는 중…';
+    const done=()=>{ refreshBtn.disabled=false; refreshBtn.textContent='↻ 새로고침'; };
+    if(dash.reload){ Promise.resolve(dash.reload()).then(done,done); } else { location.reload(); }
+  });
   dash.draw('hd_basis',el=>{
     const g=dash.params().basis==='gross';
     el.textContent='광고비 '+(g?'Gross':'Net')+', VAT-';
@@ -857,12 +849,12 @@
   });
   dash.draw('cr_ang_c1',el=>{
     if(guard(el,['angles_agg'])) return;
-    const rows=dash.data('angles_agg').data.filter(r=>r.dim===S.grp&&r.db>=MIN_DB&&r.cpa!=null).map(r=>({label:r.angle,value:r.cpa})).sort((a,b)=>a.value-b.value).slice(0,8);
+    const rows=dash.data('angles_agg').data.filter(r=>r.dim===S.grp&&r.cpa!=null).map(r=>({label:r.angle,value:r.cpa})).sort((a,b)=>a.value-b.value).slice(0,8);
     hbar(el,rows,{fmt:fW,aria:S.grp+'별 DB CPA 낮은 순'});
   });
   dash.draw('cr_ang_c2',el=>{
     if(guard(el,['angles_agg'])) return;
-    const rows=dash.data('angles_agg').data.filter(r=>r.dim===S.grp&&r.db>=MIN_DB&&r.ctr!=null).map(r=>({label:r.angle,value:r.ctr})).sort((a,b)=>b.value-a.value).slice(0,8);
+    const rows=dash.data('angles_agg').data.filter(r=>r.dim===S.grp&&r.ctr!=null).map(r=>({label:r.angle,value:r.ctr})).sort((a,b)=>b.value-a.value).slice(0,8);
     hbar(el,rows,{fmt:fP2,aria:S.grp+'별 CTR 높은 순'});
   });
 
@@ -902,21 +894,6 @@
       el.appendChild(card);
     });
   });
-  dash.draw('lib_dup',el=>{
-    el.replaceChildren();
-    const g=dash.data('setup_dupes');
-    if(g.status!=='ok'||!g.data.length) return;
-    el.appendChild(mk('div',null,'광고명이 같은 줄이 있어요. 이름이 같으면 메타 RAW와 DB를 광고 단위로 구분할 수 없으니 시트를 확인해 주세요.'));
-    g.data.forEach(r=>{
-      const d=mk('div');
-      const w='ad='+encodeURIComponent(r.ad);
-      d.appendChild(mark(mk('b',null,r.ad),'setup_dupes','ad',w));
-      d.appendChild(document.createTextNode(' — 트래킹 코드 '));
-      d.appendChild(mark(mk('span',null,r.codes),'setup_dupes','codes',w));
-      el.appendChild(d);
-    });
-  });
-
   /* ---------- 탭 ---------- */
   function openTab(id){
     if(TABS.indexOf(id)<0) id='overview';
