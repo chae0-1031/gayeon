@@ -923,10 +923,6 @@
         if(m.meta.cta) mb.appendChild(mk('span','gy-ac-cta',m.meta.cta));
         body.appendChild(mb);
       }
-      const q=mk('div','gy-quote','');
-      q.appendChild(mk('b',null,'이미지 문구 '));
-      q.appendChild(document.createTextNode(m.copy||''));
-      body.appendChild(mark(q,'creative_master','copy',w));
       card.appendChild(body);
       el.appendChild(card);
     });
