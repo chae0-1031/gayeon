@@ -871,12 +871,12 @@
   });
   dash.draw('cr_ang_c1',el=>{
     if(guard(el,['angles_agg'])) return;
-    const rows=dash.data('angles_agg').data.filter(r=>r.dim===S.grp&&r.db>=MIN_DB&&r.cpa!=null).map(r=>({label:r.angle,value:r.cpa})).sort((a,b)=>a.value-b.value).slice(0,8);
+    const rows=dash.data('angles_agg').data.filter(r=>r.dim===S.grp&&r.db>=S.minDb&&r.cpa!=null).map(r=>({label:r.angle,value:r.cpa})).sort((a,b)=>a.value-b.value).slice(0,8);
     hbar(el,rows,{fmt:fW,aria:S.grp+'별 DB CPA 낮은 순'});
   });
   dash.draw('cr_ang_c2',el=>{
     if(guard(el,['angles_agg'])) return;
-    const rows=dash.data('angles_agg').data.filter(r=>r.dim===S.grp&&r.db>=MIN_DB&&r.ctr!=null).map(r=>({label:r.angle,value:r.ctr})).sort((a,b)=>b.value-a.value).slice(0,8);
+    const rows=dash.data('angles_agg').data.filter(r=>r.dim===S.grp&&r.db>=S.minDb&&r.ctr!=null).map(r=>({label:r.angle,value:r.ctr})).sort((a,b)=>b.value-a.value).slice(0,8);
     hbar(el,rows,{fmt:fP2,aria:S.grp+'별 CTR 높은 순'});
   });
 
