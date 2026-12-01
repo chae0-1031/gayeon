@@ -158,10 +158,13 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:'Pret
 .gy-table tr.gy-tr0 td{font-weight:700;background-color:color-mix(in srgb,var(--gy-ac) 8%,var(--color-panel))}
 .gy-table tr.gy-tr0 td:first-child{background:color-mix(in srgb,var(--gy-ac) 8%,var(--color-panel))}
 .gy-table tr.gy-tr1 td:first-child{padding-left:28px}
+.gy-refresh{appearance:none;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);border-radius:99px;padding:3px 13px;font-size:12px;line-height:1.6;cursor:pointer;white-space:nowrap}
+.gy-refresh:hover{border-color:var(--gy-ac);color:var(--gy-ac)}
+.gy-refresh:disabled{opacity:.6;cursor:default}
 .gy-soon{border-style:dashed}
 .gy-soon ul{margin:6px 0 0;padding-left:18px;font-size:12px;color:var(--color-fg-muted);line-height:1.7}
 @media print{
-  .gy-tabsw,.gy-bar,.gy-period{display:none}
+  .gy-tabsw,.gy-bar,.gy-period,.gy-refresh{display:none}
   .gy-sec{break-before:page}
   #overview{break-before:auto}
 }
@@ -178,6 +181,8 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:'Pret
         <span class="gy-chip acc">Daily Report 기준</span>
         <span class="gy-chip" data-draw="hd_basis" data-source="daily_g">광고비 Net, VAT-</span>
         <span class="gy-chip">Meta</span>
+        <span class="gy-chip" data-draw="hd_fresh" data-source="daily_g">—</span>
+        <button type="button" class="gy-refresh" id="gy-refresh" aria-label="데이터 새로고침">↻ 새로고침</button>
       </div>
     </div>
     <p class="gy-take" id="takeaway">
@@ -241,7 +246,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:'Pret
     <div class="gy-card">
       <div class="gy-ch"><h2 class="gy-h2" id="ov-camp-h">캠페인별 성과</h2><span class="gy-sub">캠페인 합계 아래에 타겟팅별로 보여줘요</span></div>
       <p class="gy-note" style="margin-bottom:8px">광고 세팅 시트의 캠페인(결가점·미팅파티)과 타겟팅(Advantage+·LAL·interest_economic·interest_marriage) 기준이에요. 위쪽 기간 선택에 맞춰 바뀌어요.</p>
-      <p class="gy-lg"><span><i style="background:color-mix(in srgb,var(--gy-ac) 22%,transparent)"></i>표 평균보다 좋은 값</span><span>DB 10건 미만 행은 칠하지 않아요</span></p>
+      <p class="gy-lg"><span><i style="background:color-mix(in srgb,var(--gy-ac) 22%,transparent)"></i>표 평균보다 좋은 값</span></p>
       <div class="gy-tw">
         <table class="gy-table" id="tb_camp" data-source="camp_tree" data-row-key="id">
           <thead><tr><th class="gy-gh" colspan="2"></th><th class="gy-gh" colspan="6">유입</th><th class="gy-gh cv" colspan="8">전환</th></tr><tr><th class="l" data-field="name">캠페인 / 타겟팅</th><th data-field="n">광고 수</th><th data-field="cost">광고비</th><th data-field="imp">노출</th><th data-field="clk">클릭</th><th data-field="ctr">CTR</th><th data-field="cpc">CPC</th><th data-field="cpm">CPM</th><th data-field="db">DB</th><th data-field="cpa">DB CPA</th><th data-field="cvr">CVR</th><th data-field="rsv">예약DB</th><th data-field="rsv_cpa">예약 CPA</th><th data-field="pay">결제</th><th data-field="fee">가입비 매출</th><th data-field="roas">ROAS</th></tr></thead>
@@ -337,7 +342,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:'Pret
     </div>
     <div class="gy-card">
       <div class="gy-ch"><h2 class="gy-h2" id="gp-tb-h">그룹별 성과</h2><span class="gy-sub">열 이름을 누르면 정렬돼요</span></div>
-      <p class="gy-lg"><span><i style="background:color-mix(in srgb,var(--gy-ac) 22%,transparent)"></i>표 평균보다 좋은 값</span><span>DB 10건 미만 행은 칠하지 않아요</span></p>
+      <p class="gy-lg"><span><i style="background:color-mix(in srgb,var(--gy-ac) 22%,transparent)"></i>표 평균보다 좋은 값</span></p>
       <div class="gy-tw">
         <table class="gy-table" id="tb_group" data-source="group_agg" data-row-key="id" data-sortable>
           <thead><tr><th class="gy-gh" colspan="2"></th><th class="gy-gh" colspan="6">유입</th><th class="gy-gh cv" colspan="9">전환</th></tr><tr><th class="l" data-field="name" data-sort="name">그룹</th><th data-field="n" data-sort="n">광고 수</th><th data-field="cost" data-sort="cost">광고비</th><th data-field="imp" data-sort="imp">노출</th><th data-field="clk" data-sort="clk">클릭</th><th data-field="ctr" data-sort="ctr">CTR</th><th data-field="cpc" data-sort="cpc">CPC</th><th data-field="cpm" data-sort="cpm">CPM</th><th data-field="db" data-sort="db">DB</th><th data-field="cpa" data-sort="cpa">DB CPA</th><th data-field="cvr" data-sort="cvr">CVR</th><th data-field="rsv" data-sort="rsv">예약DB</th><th data-field="rsv_cpa" data-sort="rsv_cpa">예약 CPA</th><th data-field="rsv_rate" data-sort="rsv_rate">DB→예약</th><th data-field="pay" data-sort="pay">결제</th><th data-field="fee" data-sort="fee">가입비 매출</th><th data-field="roas" data-sort="roas">ROAS</th></tr></thead>
@@ -402,18 +407,18 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:'Pret
     </div>
     <div class="gy-grid2">
       <div class="gy-card">
-        <div class="gy-ch"><h2 class="gy-h2" id="cr-a1-h">유형별 DB CPA</h2><span class="gy-sub">낮은 순 · DB 10건 이상</span></div>
+        <div class="gy-ch"><h2 class="gy-h2" id="cr-a1-h">유형별 DB CPA</h2><span class="gy-sub">낮은 순</span></div>
         <div class="gy-chart-s" data-draw="cr_ang_c1" data-source="angles_agg">—</div>
       </div>
       <div class="gy-card">
-        <div class="gy-ch"><h2 class="gy-h2" id="cr-a2-h">유형별 CTR</h2><span class="gy-sub">높은 순 · DB 10건 이상</span></div>
+        <div class="gy-ch"><h2 class="gy-h2" id="cr-a2-h">유형별 CTR</h2><span class="gy-sub">높은 순</span></div>
         <div class="gy-chart-s" data-draw="cr_ang_c2" data-source="angles_agg">—</div>
       </div>
     </div>
 
     <div class="gy-card">
       <div class="gy-ch"><h2 class="gy-h2" id="cr-an-h">유형별 성과</h2><span class="gy-sub">이미지 파일명(날짜_유형_소재명_스타일_훅)에서 읽은 속성으로 분류</span></div>
-      <p class="gy-lg"><span><i style="background:color-mix(in srgb,var(--gy-ac) 22%,transparent)"></i>표 평균보다 좋은 값</span><span>DB 10건 미만 행은 칠하지 않아요</span></p>
+      <p class="gy-lg"><span><i style="background:color-mix(in srgb,var(--gy-ac) 22%,transparent)"></i>표 평균보다 좋은 값</span></p>
       <div class="gy-tw">
         <table class="gy-table" id="tb_angle" data-source="angles_agg" data-row-key="id" data-sortable>
           <thead><tr><th class="gy-gh" colspan="2"></th><th class="gy-gh" colspan="6">유입</th><th class="gy-gh cv" colspan="9">전환</th></tr><tr><th class="l" data-field="angle" data-sort="angle">유형</th><th data-field="n" data-sort="n">광고 수</th><th data-field="cost" data-sort="cost">광고비</th><th data-field="imp" data-sort="imp">노출</th><th data-field="clk" data-sort="clk">클릭</th><th data-field="ctr" data-sort="ctr">CTR</th><th data-field="cpc" data-sort="cpc">CPC</th><th data-field="cpm" data-sort="cpm">CPM</th><th data-field="db" data-sort="db">DB</th><th data-field="cpa" data-sort="cpa">DB CPA</th><th data-field="cvr" data-sort="cvr">CVR</th><th data-field="rsv" data-sort="rsv">예약DB</th><th data-field="rsv_cpa" data-sort="rsv_cpa">예약 CPA</th><th data-field="rsv_rate" data-sort="rsv_rate">DB→예약</th><th data-field="pay" data-sort="pay">결제</th><th data-field="fee" data-sort="fee">가입비 매출</th><th data-field="roas" data-sort="roas">ROAS</th></tr></thead>
@@ -451,6 +456,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:'Pret
       <p class="gy-cap">소구유형(정보형·공감형·질문형·후킹형)과 스타일(인물형·텍스트형·캐릭터형)은 이미지 파일명(날짜_유형_소재명_스타일_훅)에서 읽었고, 핵심 문구는 이미지에서 읽었어요. 광고명은 날짜_유형_소재명_타겟 형태라서, 같은 소재가 타겟마다 광고 1개씩 붙어요.</p>
       <div class="gy-lib" data-draw="lib_gallery" data-source="creative_master creative_images">—</div>
     </div>
+  </section>
 </div>
 </main>
 <script src="vendor/d3.min.js"></script>
