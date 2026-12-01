@@ -161,13 +161,13 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:'Pret
 .gy-refresh{appearance:none;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);border-radius:99px;padding:3px 13px;font-size:12px;line-height:1.6;cursor:pointer;white-space:nowrap}
 .gy-refresh:hover{border-color:var(--gy-ac);color:var(--gy-ac)}
 .gy-refresh:disabled{opacity:.6;cursor:default}
-.gy-adcopy{display:grid;gap:0;border:1px solid var(--color-border-line);border-radius:10px;overflow:hidden}
-.gy-ac-row{display:grid;grid-template-columns:84px 1fr;gap:12px;padding:11px 14px;border-top:1px solid var(--color-border-line);font-size:13px;line-height:1.7}
-.gy-ac-row:first-child{border-top:0}
-.gy-ac-k{color:var(--color-fg-muted);font-size:12px;padding-top:1px}
-.gy-ac-h{font-size:15px;font-weight:700}
-.gy-ac-tag{color:var(--gy-ac)}
-.gy-ac-cta{display:inline-block;border:1px solid var(--gy-ac);color:var(--gy-ac);border-radius:6px;padding:2px 12px;font-size:12px;font-weight:600}
+.gy-meta{display:flex;flex-direction:column;gap:5px;border:1px solid var(--color-border-line);border-radius:8px;padding:10px 11px;background:var(--color-panel);margin-top:4px}
+.gy-meta-k{font-size:11px;color:var(--color-fg-muted);font-weight:600}
+.gy-meta-h{font-size:14px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.gy-meta-b{font-size:12px;line-height:1.65;overflow-wrap:anywhere}
+.gy-meta-t{font-size:12px;line-height:1.6;color:var(--gy-ac);overflow-wrap:anywhere}
+.gy-meta-d{font-size:11px;color:var(--color-fg-muted);line-height:1.5}
+.gy-ac-cta{align-self:flex-start;display:inline-block;border:1px solid var(--color-fg-muted);color:var(--color-fg);border-radius:99px;padding:2px 12px;font-size:12px;font-weight:600;margin-top:2px}
 .gy-soon{border-style:dashed}
 .gy-soon ul{margin:6px 0 0;padding-left:18px;font-size:12px;color:var(--color-fg-muted);line-height:1.7}
 @media print{
@@ -458,11 +458,6 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:'Pret
 
   <!-- 5. 소재 라이브러리 -->
   <section class="gy-sec" id="library" hidden>
-    <div class="gy-card" id="lib-copy">
-      <div class="gy-ch"><h2 class="gy-h2">Meta 광고 문구</h2><span class="gy-sub">이미지 문구 제외 · 헤드라인 → 본문 → 해시태그 → 설명 → CTA</span></div>
-      <div class="gy-bar" style="margin:0 0 12px"><span class="gy-lab">소재</span><select class="dash-select" id="lib-copy-sel" aria-label="소재 선택"></select></div>
-      <div class="gy-adcopy" data-draw="lib_copy" data-source="creative_master">—</div>
-    </div>
     <div class="gy-card">
       <div class="gy-ch"><h2 class="gy-h2" id="lib-g-h">소재 라이브러리</h2><span class="gy-sub">광고 세팅 시트의 소재 · 이미지 · 속성</span></div>
       <p class="gy-cap">소구유형(정보형·공감형·질문형·후킹형)과 스타일(인물형·텍스트형·캐릭터형)은 이미지 파일명(날짜_유형_소재명_스타일_훅)에서 읽었고, 핵심 문구는 이미지에서 읽었어요. 광고명은 날짜_유형_소재명_타겟 형태라서, 같은 소재가 타겟마다 광고 1개씩 붙어요.</p>
