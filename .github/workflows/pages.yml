@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "30 0 * * *"   # 매일 09:30 (KST). GitHub 예약 실행은 몇 분~수십 분 밀릴 수 있어요.
+    - cron: "*/30 * * * *" # 30분마다 시트를 읽어 갱신해요. GitHub 예약 실행은 몇 분~수십 분 밀릴 수 있어요.
   workflow_dispatch:        # Actions 탭에서 'Run workflow' 로 바로 실행
 
 permissions:
