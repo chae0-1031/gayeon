@@ -216,7 +216,7 @@
         });
         return [...m.values()].map(fin);
       };
-      const TG=/_(ALC|LAL|interest_economic|interest_marriage)$/;
+      const TG=/_(ALC|LAL|interest_economic|interest_marriage|interest_lifestyle)$/;
       const M=new Map(master.map(m=>[m.ckey,m]));
       const off=new Set(master.filter(m=>m.active===false).map(m=>m.ckey));
       const p=dash.params(), s=p.start||'', e=p.end||'';
@@ -804,7 +804,7 @@
   };
   const SUBS=[['cost','광고비',fW],['db','DB',f0],['ctr','CTR',fP2],['cpa','DB CPA',fW]];
   // 소재 이미지: creative_images 표의 (ad, url) 한 줄이 한 소재예요. url은 images/ 폴더의 파일(예: images/결혼적합도-2.png)이나 https 주소만 받아요.
-  const ckeyOf=ad=>String(ad).replace(/_(ALC|LAL|interest_economic|interest_marriage)$/,'');
+  const ckeyOf=ad=>String(ad).replace(/_(ALC|LAL|interest_economic|interest_marriage|interest_lifestyle)$/,'');
   function imgMap(){
     const g=dash.data('creative_images'); const m=new Map();
     if(g.status==='ok') g.data.forEach(r=>{ if(r.ad&&r.url&&/^(images\/|https?:\/\/)/.test(String(r.url))) m.set(String(r.ad),String(r.url)); });
