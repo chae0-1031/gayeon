@@ -774,6 +774,112 @@
 
   /* ---------- 소재별 ---------- */
   const CR_DRAWS=['cr_ads_body','cr_top'];
+  /* ---------- 소재 피로도: 일자 × 소재 ---------- */
+  // 조정할 값: minCost(최소 광고비), minDays(최소 게재 일수), win(초반·최근 비교 일수), ctrDrop·cpmUp·cpaUp(경고 기준), minDbWin(CPA 비교 최소 DB)
+  const FAT={minCost:100000,minDays:5,win:3,ctrDrop:.2,cpmUp:.2,cpaUp:.3,minDbWin:3};
+  dash.draw('cr_fatigue',el=>{
+    if(guard(el,['ads_g','creative_master'])) return;
+    const rows=dash.data('ads_g').data||[];
+    const hide=new Set((dash.data('creative_master').data||[]).filter(m=>m.active===false).map(m=>m.ckey));
+    const byC=new Map();
+    rows.forEach(r=>{
+      const ck=String(r.ad||'').replace(/_(ALC|LAL|interest_[A-Za-z]+)$/,'');
+      if(!r.date||hide.has(ck)) return;
+      let c=byC.get(ck); if(!c){ c={ck:ck,m:new Map(),cost:0}; byC.set(ck,c); }
+      let d=c.m.get(r.date); if(!d){ d={date:r.date,cost:0,imp:0,clk:0,db:0}; c.m.set(r.date,d); }
+      d.cost+=r.cost||0; d.imp+=r.imp||0; d.clk+=r.clk||0; d.db+=r.db||0; c.cost+=r.cost||0;
+    });
+    const dayN=s=>Math.round(Date.parse(s+'T00:00:00Z')/86400000);
+    const last=rows.reduce((a,r)=>r.date>a?r.date:a,'');
+    const sum=ds=>{
+      const t=ds.reduce((a,d)=>({cost:a.cost+d.cost,imp:a.imp+d.imp,clk:a.clk+d.clk,db:a.db+d.db}),{cost:0,imp:0,clk:0,db:0});
+      return Object.assign(t,{ctr:t.imp?t.clk/t.imp:null,cpm:t.imp?t.cost/t.imp*1000:null,cpa:(t.db&&t.cost)?t.cost/t.db:null});
+    };
+    const chg=(a,b)=>(a!=null&&b!=null&&a>0)?b/a-1:null;
+    const list=[], byK=new Map();
+    byC.forEach(c=>{
+      const ds=[...c.m.values()].filter(d=>d.cost>0&&d.imp>0).sort((a,b)=>a.date<b.date?-1:1);
+      if(!ds.length||c.cost<FAT.minCost) return;
+      const s0=dayN(ds[0].date);
+      ds.forEach(d=>{ const k=dayN(d.date)-s0+1; let a=byK.get(k); if(!a){ a=[]; byK.set(k,a); } a.push(Object.assign({ck:c.ck},d)); });
+      if(ds.length<FAT.minDays) return;
+      const w=Math.min(FAT.win,Math.floor(ds.length/2));
+      const base=sum(ds.slice(0,w)), cur=sum(ds.slice(-w));
+      const dCtr=chg(base.ctr,cur.ctr), dCpm=chg(base.cpm,cur.cpm);
+      const dCpa=(base.db>=FAT.minDbWin&&cur.db>=FAT.minDbWin)?chg(base.cpa,cur.cpa):null;
+      const sig=[dCtr!=null&&dCtr<=-FAT.ctrDrop, dCpm!=null&&dCpm>=FAT.cpmUp, dCpa!=null&&dCpa>=FAT.cpaUp];
+      list.push({ck:c.ck,n:ds.length,age:dayN(last)-s0+1,cost:c.cost,base:base,cur:cur,dCtr:dCtr,dCpm:dCpm,dCpa:dCpa,sig:sig,
+        hits:sig.filter(Boolean).length,stopped:ds[ds.length-1].date<last,spark:ds.map(d=>d.clk/d.imp)});
+    });
+    el.replaceChildren();
+    const mk=(t,c,x)=>{ const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; };
+    if(!list.length&&!byK.size){ note(el,'피로도를 볼 만큼 광고비가 쌓인 소재가 아직 없어요'); return; }
+
+    /* 1) 게재 일수별 평균 추이 */
+    const pts=[...byK.keys()].sort((a,b)=>a-b).map(k=>{
+      const a=byK.get(k), t=sum(a); return {k:k,n:new Set(a.map(d=>d.ck)).size,ctr:t.ctr,cpm:t.cpm};
+    }).filter(p=>p.n>=2);
+    const box=mk('div'); box.style.cssText='display:flex;flex-wrap:wrap;gap:16px;margin-bottom:16px';
+    el.appendChild(box);
+    const line=(title,key,fmt)=>{
+      const wrap=mk('div'); wrap.style.cssText='flex:1 1 280px;min-width:260px';
+      wrap.appendChild(mk('p','gy-cap',title)); box.appendChild(wrap);
+      const v=pts.filter(p=>p[key]!=null);
+      if(v.length<2){ wrap.appendChild(mk('div','gy-empty','게재 일수가 더 쌓이면 그려져요')); return; }
+      const W=420, H=190, ml=50, mr=12, pt=10, pb=24;
+      const x=d3.scaleLinear().domain(d3.extent(v,p=>p.k)).range([ml,W-mr]);
+      const y=d3.scaleLinear().domain([0,d3.max(v,p=>p[key])*1.1]).nice().range([H-pb,pt]);
+      const svg=d3.select(wrap).append('svg').attr('class','gy-svg').attr('width','100%').attr('viewBox','0 0 '+W+' '+H).attr('role','img').attr('aria-label',title);
+      const g=svg.append('g').attr('class','gy-ax');
+      y.ticks(4).forEach(t=>{
+        g.append('line').attr('class','gy-grid').attr('x1',ml).attr('x2',W-mr).attr('y1',y(t)).attr('y2',y(t));
+        g.append('text').attr('x',ml-6).attr('y',y(t)+4).attr('text-anchor','end').text(fmt(t));
+      });
+      g.append('line').attr('class','gy-axl').attr('x1',ml).attr('x2',W-mr).attr('y1',H-pb).attr('y2',H-pb);
+      const step=Math.ceil(v.length/Math.max(1,Math.floor((W-ml-mr)/34)));
+      v.forEach((p,i)=>{ if(i%step===0) g.append('text').attr('x',x(p.k)).attr('y',H-8).attr('text-anchor','middle').text('D'+p.k); });
+      svg.append('path').datum(v).attr('d',d3.line().x(p=>x(p.k)).y(p=>y(p[key]))).style('fill','none').style('stroke',PAL.line).style('stroke-width',2);
+      svg.append('g').selectAll('circle').data(v).join('circle').attr('cx',p=>x(p.k)).attr('cy',p=>y(p[key])).attr('r',3).style('fill',PAL.line)
+        .append('title').text(p=>'D'+p.k+' · '+fmt(p[key])+' · 소재 '+p.n+'개');
+    };
+    line('게재 일수별 CTR (D1 = 소재별 첫 광고비 발생일, 2개 이상 소재가 있는 일수만)','ctr',v=>fP(v,1));
+    line('게재 일수별 CPM','cpm',fW);
+
+    /* 2) 소재별 교체 신호 */
+    if(!list.length){ el.appendChild(mk('p','gy-cap','게재 '+FAT.minDays+'일 이상·광고비 '+fW(FAT.minCost)+' 이상인 소재가 아직 없어요.')); return; }
+    list.sort((a,b)=>(a.stopped-b.stopped)||(b.hits-a.hits)||(b.cost-a.cost));
+    const tw=mk('div','gy-tw'), tb=mk('table','gy-table'); tw.appendChild(tb); el.appendChild(tw);
+    const hr=mk('tr'); ['소재','게재 일수','광고비','CTR 초반 → 최근','CPM 초반 → 최근','DB CPA 초반 → 최근','일별 CTR','판정'].forEach((h,i)=>hr.appendChild(mk('th',i===0?'l':'',h)));
+    tb.appendChild(mk('thead')).appendChild(hr);
+    const body=mk('tbody'); tb.appendChild(body);
+    const ns='http://www.w3.org/2000/svg';
+    const spark=vals=>{
+      const w=84,h=22,mx=Math.max.apply(null,vals)||1;
+      const s=document.createElementNS(ns,'svg'); s.setAttribute('width',w); s.setAttribute('height',h); s.setAttribute('viewBox','0 0 '+w+' '+h);
+      const p=document.createElementNS(ns,'polyline');
+      p.setAttribute('points',vals.map((v,i)=>((i*(w-2)/Math.max(1,vals.length-1)+1).toFixed(1))+','+((h-2-(v/mx)*(h-4)).toFixed(1))).join(' '));
+      p.setAttribute('fill','none'); p.setAttribute('stroke',PAL.line); p.setAttribute('stroke-width','1.5'); s.appendChild(p); return s;
+    };
+    const pair=(a,b,d,bad,fmt)=>{
+      const td=mk('td','',fmt(a)+' → '+fmt(b)+(d==null?'':' ('+fS(d)+')'));
+      if(bad){ td.style.color=PAL.line; td.style.fontWeight='600'; } return td;
+    };
+    list.forEach(r=>{
+      const tr=mk('tr');
+      tr.appendChild(mk('td','l',r.ck)); tr.appendChild(mk('td','',r.age+'일'+(r.n<r.age?' (집행 '+r.n+'일)':'')));
+      tr.appendChild(mk('td','',fW(r.cost)));
+      tr.appendChild(pair(r.base.ctr,r.cur.ctr,r.dCtr,r.sig[0],fP2));
+      tr.appendChild(pair(r.base.cpm,r.cur.cpm,r.dCpm,r.sig[1],fW));
+      tr.appendChild(pair(r.base.cpa,r.cur.cpa,r.dCpa,r.sig[2],fW));
+      const sp=mk('td'); sp.appendChild(spark(r.spark)); tr.appendChild(sp);
+      const v=r.stopped?'중단':r.hits>=2?'피로 의심':r.hits===1?'주의':'양호';
+      const tdv=mk('td'); const chip=mk('span','gy-chip',v);
+      if(!r.stopped&&r.hits>=2){ chip.style.background=PAL.line; chip.style.color='#fff'; }
+      else if(!r.stopped&&r.hits===1){ chip.style.background=tint(25); }
+      tdv.appendChild(chip); tr.appendChild(tdv); body.appendChild(tr);
+    });
+  });
+
   dash.draw('cr_angle',sel=>{
     const g=dash.data('angles_agg');
     const rows=g.status==='ok'?g.data.filter(r=>r.dim==='소구유형').sort((a,b)=>b.cost-a.cost):[];
