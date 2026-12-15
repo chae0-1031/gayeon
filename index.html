@@ -445,14 +445,10 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:'Pret
       </div>
     </div>
 
-    <div class="gy-card gy-soon" id="cr-fatigue">
-      <div class="gy-ch"><h2 class="gy-h2" id="cr-fatigue-h">소재 피로도</h2><span class="gy-chip">준비 중</span></div>
-      <p class="gy-cap">일자 × 소재 단위 RAW 데이터를 받으면 이 자리에 채워져요. 지금은 12/01 하루치만 있어서 그릴 수 없어요. 며칠 쌓이면 이 자리에 채워져요.</p>
-      <ul>
-        <li>게재 일수별 CTR·CPM 추이와 빈도 상승 곡선</li>
-        <li>소재별 DB 단가 일별 추이와 교체 시점 알림</li>
-        <li>광고명 규칙(소구·스타일·포맷·훅)별 평균 성과 비교</li>
-      </ul>
+    <div class="gy-card" id="cr-fatigue">
+      <div class="gy-ch"><h2 class="gy-h2" id="cr-fatigue-h">소재 피로도</h2><span class="gy-sub">일자 × 소재 · 위의 기간·소구유형 설정과 상관없이 전체 게재 기간 기준</span></div>
+      <p class="gy-cap">같은 소재의 타겟(ALC·LAL·관심사)을 합쳐서 봐요. D1은 소재가 처음 광고비를 쓴 날이에요. 광고비 10만원 이상·게재 5일 이상인 소재만 보고, 첫 3일과 최근 3일을 비교해요. CTR −20% 이하, CPM +20% 이상, DB CPA +30% 이상(각 구간 DB 3건 이상일 때만)을 경고로 세고, 2개 이상이면 "피로 의심", 1개면 "주의"예요. 빈도(frequency) 데이터는 아직 없어서 빈도 곡선은 넣지 못했어요.</p>
+      <div data-draw="cr_fatigue"></div>
     </div>
   </section>
 
