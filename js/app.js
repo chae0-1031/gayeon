@@ -196,6 +196,18 @@
       return agg(rows.filter(r=>(!s||r.date>=s)&&(!e||r.date<=e)&&(!c||r.camp===c)),r=>r.date,r=>({date:r.date})).sort((a,b)=>a.date<b.date?-1:1);
     }
   });
+  /* ---------- 광고 OFF(게재 중지) 소재 ----------
+     OFF로 바꾼 소재의 마스터 키(ckey)를 여기에 적어요. 소재별 효율·소재 라이브러리에 OFF 표시가 붙어요.
+     다시 켜면 목록에서 지워 주세요. */
+  const OFF_CKEYS=new Set([
+    '20261201_이미지_메신저',
+    '20261201_이미지_송년모임',
+    '20261201_이미지_인연',
+    '20261201_이미지_좋은사람',
+    '20261201_이미지_처음 만날 사람_여',
+    '20261201_이미지_처음 만날 사람_남'
+  ]);
+  function offChip(){ const c=document.createElement('span'); c.className='gy-chip off'; c.textContent='OFF'; return c; }
   dash.calc('ads_agg',{
     inputs:['ads_g','creative_master'],
     title:'광고별 합산 (캠페인 통합)',
@@ -222,7 +234,7 @@
       const p=dash.params(), s=p.start||'', e=p.end||'';
       return agg(rows.filter(r=>(!s||r.date>=s)&&(!e||r.date<=e)&&!off.has(r.ad.replace(TG,''))),r=>r.ad,r=>{
         const t=TG.exec(r.ad), m=M.get(r.ad.replace(TG,''));
-        return {ad:r.ad,target:t?t[1]:'',angle:m?m.appeal:'미분류',style:m?m.style:'미분류',promo:/^\(블프\)/.test(r.ad)?'블프':'상시'};
+        return {ad:r.ad,off:OFF_CKEYS.has(r.ad.replace(TG,'')),target:t?t[1]:'',angle:m?m.appeal:'미분류',style:m?m.style:'미분류',promo:/^\(블프\)/.test(r.ad)?'블프':'상시'};
       });
     }
   });
@@ -488,6 +500,7 @@
       const ch=document.createElement('span'); ch.className='gy-chip'+(r[c.k]==='블프'?' acc':''); ch.textContent=r[c.k]==null?'—':String(r[c.k]); td.appendChild(ch);
     } else {
       td.textContent=r[c.k]==null?'—':String(r[c.k]);
+      if(c.k==='ad'&&r.off){ td.appendChild(document.createTextNode(' ')); td.appendChild(offChip()); }
     }
   }
   Object.keys(T).forEach(id=>{
@@ -511,6 +524,7 @@
       rows.forEach(r=>{
         const tr=document.createElement('tr');
         if(cfg.tree) tr.className='gy-tr'+r.level;
+        if(r.off) tr.classList.add('gy-off');
         tr.setAttribute('data-key',cfg.key.map(k=>encodeURIComponent(r[k])).join(','));
         const total=cfg.tree&&r.level===0;
         cfg.cols.forEach(c=>{
@@ -954,7 +968,8 @@
       im.appendChild(mk('div','gy-rn'+(i<3?' top':''),String(i+1)));
       card.appendChild(im);
       const body=mk('div','gy-tcb');
-      body.appendChild(mk('div','gy-tn',r.ad));
+      const tn=mk('div','gy-tn',r.ad); if(r.off){ tn.appendChild(document.createTextNode(' ')); tn.appendChild(offChip()); card.classList.add('gy-off'); }
+      body.appendChild(tn);
       const tags=mk('div','gy-cs');
       [['angle',true],['style',false]].forEach(f=>{
         if(r[f[0]]) tags.appendChild(mark(mk('span','gy-chip'+(f[1]?' acc':''),r[f[0]]),'ads_agg',f[0],w));
@@ -1011,6 +1026,7 @@
       const nm=mk('div','gy-tn');
       nm.appendChild(mark(mk('span',null,m.concept),'creative_master','concept',w));
       if(m.gender){ nm.appendChild(document.createTextNode(' · ')); nm.appendChild(mark(mk('span',null,m.gender),'creative_master','gender',w)); }
+      if(OFF_CKEYS.has(m.ckey)){ nm.appendChild(document.createTextNode(' ')); nm.appendChild(offChip()); card.classList.add('gy-off'); }
       body.appendChild(nm);
       const chips=mk('div','gy-cs');
       [['campaign',true],['appeal',false],['style',false]].forEach(f=>{
