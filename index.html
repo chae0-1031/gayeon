@@ -40,6 +40,9 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:'Pret
 .gy-title{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:0;line-height:1.25}
 .gy-chips{display:flex;flex-wrap:wrap;gap:6px}
 .gy-chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;line-height:1.6;border:1px solid var(--color-border-line);color:var(--color-fg-muted);background:var(--color-panel);white-space:nowrap}
+.gy-chip.off{border-color:transparent;background:#e5484d;color:#fff;font-weight:700;font-size:10px;padding:1px 7px;margin-left:2px}
+.gy-off .gy-im,.gy-off .gy-tcb>:not(.gy-tn){opacity:.55}
+tr.gy-off td{color:var(--color-fg-muted)}
 .gy-chip.acc{border-color:transparent;background:color-mix(in srgb,var(--gy-ac) 15%,transparent);color:var(--color-fg);font-weight:500}
 .gy-take{margin:4px 0 0;font-size:16px;line-height:1.75;max-width:92ch}
 .gy-tl{display:block}
