@@ -122,8 +122,11 @@ def main():
             fail("%d행: 숫자를 읽지 못했어요 (%s)." % (n, e))
         key = (date, ad)
         if key in seen:
-            fail("%d행: 같은 일자·광고가 두 번 있어요 (%s, %s) — %d행과 겹쳐요. 시트에 중복 붙여넣기가 없는지 확인해 주세요." % (n, date, ad, seen[key]))
-        seen[key] = n
+            p = seen[key]
+            if rec["cost"] > 0 and p["cost"] == 0: p["camp"], p["adset"] = rec["camp"], rec["adset"]
+            for f in ("imp", "clk", "cost", "db", "db_m", "db_f", "rsv", "pay", "fee"): p[f] = round(p[f] + rec[f], 2)
+            continue
+        seen[key] = rec
         out.append(rec)
 
     if not out:
